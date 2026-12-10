@@ -180,6 +180,26 @@ class DisplayScreen(
     var customData: Map<String, ByteArray> = emptyMap()
     var isLocked: Boolean? = null
     var access: DisplayAccess? = null
+    var loop: Boolean = true
+
+    /**
+     * Whether the display is turned on. While `false`, the screen blanks and its local
+     * [MediaPlayer] is torn down (same as [retryVideo]'s reload path, run in reverse); the
+     * stored [videoUrl] is untouched, so flipping this back to `true` resumes the same video
+     * right where the authoritative timeline (if any) says it should be.
+     */
+    var powered: Boolean = true
+        set(value) {
+            if (field == value) return
+            field = value
+            if (!value) {
+                val currentPlayer = media.shutdown()
+                currentPlayer?.stop()
+            } else {
+                videoUrl?.let { url -> media.load(url, lang ?: "", preservePausedState = true) }
+            }
+        }
+    var audioRange: Int? = null
     var inRegion: Boolean = false
     var scheduledStartEpochMillis: Long = 0
     var scheduledAction: Int = -1
@@ -287,10 +307,16 @@ class DisplayScreen(
     val defaultAccess: DisplayAccess get() = if (inRegion) DisplayAccess.REGION else DisplayAccess.DEFAULT
     val supportsRegionAccess: Boolean get() = Packets.current.serverSnapshot.hasFeature(ServerFeature.REGION_ACCESS)
     val errored: Boolean get() = mediaError != null
-    val canEdit: Boolean get() = owner || isAdmin || !effectiveLocked
+    // Staff access excludes the owner entirely -- same suppression as the server's
+    // PlaybackContexts.of, so the UI's own "can I edit this" mirror matches the enforced one.
+    private val effectiveOwner: Boolean get() = owner && access != DisplayAccess.STAFF
+    val canEdit: Boolean get() = effectiveOwner || isAdmin || !effectiveLocked
     val isSync: Boolean get() = mode == PlaybackMode.SYNCED
     val canChangeQualityHere: Boolean get() = PlaybackPermissions.canChangeQuality(ctx())
     val canToggleLockHere: Boolean get() = PlaybackPermissions.canToggleLock(ctx())
+    val canToggleLoopHere: Boolean get() = PlaybackPermissions.canToggleLoop(ctx())
+    val canTogglePowerHere: Boolean get() = PlaybackPermissions.canTogglePower(ctx())
+    val canChangeAudioRangeHere: Boolean get() = PlaybackPermissions.canChangeAudioRange(ctx())
     val canStartWatchPartyHere: Boolean get() = PlaybackPermissions.canStartWatchParty(ctx())
     val canCloseWatchPartyHere: Boolean get() = PlaybackPermissions.canCloseWatchParty(ctx())
     val textureId: Identifier? get() = textureResource.current?.rgbaId
@@ -382,6 +408,9 @@ class DisplayScreen(
         qualityCap = packet.qualityCap
         isLocked = packet.isLocked
         access = DisplayAccess.fromWire(packet.access)
+        loop = packet.loop
+        powered = packet.powered
+        audioRange = packet.audioRange.takeIf { it > 0 }
         inRegion = packet.inRegion
         viewerInRegion = packet.viewerInRegion
         scheduledStartEpochMillis = packet.scheduledStartEpochMillis
@@ -1032,7 +1061,13 @@ class DisplayScreen(
         hasEverRendered = true
     }
 
-    private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) Double.MAX_VALUE else audibleRadius()
+    private fun maxAudibleRadius(): Double = if (displayMode.isPoppedOut) {
+        Double.MAX_VALUE
+    } else {
+        // The display's own audioRange only ever narrows this viewer's own cap -- it never lets
+        // a display's audio reach farther than this client's own render-distance-derived ceiling.
+        minOf(audioRange?.toDouble() ?: Double.MAX_VALUE, audibleRadius())
+    }
 
     private fun effectiveQuality(requested: VideoQuality = quality): VideoQuality {
         val base = if (qualityCap > 0) VideoQuality.Fixed(qualityCap) else requested
@@ -1092,7 +1127,7 @@ class DisplayScreen(
 
     private fun ctx(): PlaybackContext = PlaybackContext(
         mode = effectiveMode,
-        isOwner = owner,
+        isOwner = effectiveOwner,
         isAdmin = isAdmin,
         isLocked = effectiveLocked,
         hasActiveParty = watchParty != null,
@@ -1102,7 +1137,9 @@ class DisplayScreen(
     private fun isLocalPlayer(id: UUID): Boolean = Minecraft.getInstance().player?.gameProfile?.id == id
 
     private fun lockedForMe(): Boolean = when (access) {
-        DisplayAccess.EVERYONE -> false
+        // EVERYONE is retired and unreachable post-migration (see DisplayAccess.fromWire) --
+        // kept only so this stays exhaustive -- but treat it the same as STAFF defensively.
+        DisplayAccess.EVERYONE, DisplayAccess.STAFF -> !isAdmin
         DisplayAccess.REGION -> !viewerInRegion
         DisplayAccess.LOCKED -> true
         null -> isLocked == true // Pre-hello, or a server too old to send a level

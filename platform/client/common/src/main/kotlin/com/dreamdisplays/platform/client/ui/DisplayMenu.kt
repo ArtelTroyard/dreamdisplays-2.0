@@ -42,6 +42,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.ChatFormatting
 import net.minecraft.client.Minecraft
 import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
@@ -84,6 +85,7 @@ class DisplayMenu private constructor(
     private lateinit var volume: ValueSlider
     private lateinit var quality: ValueSlider
     private lateinit var brightness: ValueSlider
+    private lateinit var audioRange: ValueSlider
     private lateinit var audio3d: ModeSlider<AcousticQuality>
     private lateinit var sync: ModeSlider<PlaybackMode>
     private lateinit var access: ModeSlider<DisplayAccess>
@@ -91,6 +93,7 @@ class DisplayMenu private constructor(
     private lateinit var suggestions: SuggestionsPanel
     private lateinit var preview: PreviewSection
     private lateinit var settings: SettingsSection
+    private lateinit var settingsSearch: SettingsSearchBox
     private lateinit var errorPanel: ErrorPanel
     private lateinit var popoutButton: IconButton
     private lateinit var audioTrackButton: IconButton
@@ -154,6 +157,15 @@ class DisplayMenu private constructor(
             ) { playback.setBrightness(displayId, it.toFloat()) })
         brightness.enabledWhen = { !ds.isSync || ds.canEdit }
         brightness.visibleWhen = notErrored
+
+        audioRange = addUi(
+            ValueSlider(
+                initial = audioRangeFraction(ds.audioRange),
+                label = { literalText(audioRangeLabel(audioRangeFromFraction(it))) },
+                step = AUDIO_RANGE_STEP_FRACTION,
+            ) { frac -> displays.setAudioRange(displayId, audioRangeFromFraction(frac)) })
+        audioRange.enabledWhen = { ds.canChangeAudioRangeHere }
+        audioRange.visibleWhen = notErrored
 
         audio3d = addUi(
             ModeSlider(
@@ -221,6 +233,13 @@ class DisplayMenu private constructor(
         brightnessReset.enabledWhen = { abs(brightness.value - 1.0) > 0.01 }
         brightnessReset.visibleWhen = notErrored
 
+        val audioRangeReset = addUi(IconButton("refresh") {
+            if (ds.canChangeAudioRangeHere) displays.setAudioRange(displayId, null)
+            audioRange.value = 0.0
+        })
+        audioRangeReset.enabledWhen = { ds.canChangeAudioRangeHere && ds.audioRange != null }
+        audioRangeReset.visibleWhen = notErrored
+
         val audio3dReset = addUi(IconButton("refresh") {
             ClientState.current.config.audioAcoustics = AUDIO_3D_DEFAULT
             ClientState.current.config.save()
@@ -240,6 +259,40 @@ class DisplayMenu private constructor(
         })
         accessReset.enabledWhen = { ds.canToggleLockHere && ds.access != ds.defaultAccess }
         accessReset.visibleWhen = { ds.access != null && !ds.errored }
+
+        val loopButton = addUi(
+            IconButton(
+                icon = { IconButton.modIcon(if (ds.loop) "loop" else "loop_off") },
+            ) { displays.setLoop(displayId, !ds.loop) })
+        loopButton.enabledWhen = { ds.canToggleLoopHere && !ds.isLive }
+        loopButton.visibleWhen = notErrored
+
+        // Reset-to-default (off). While the current video is live there is no end to loop from, so
+        // the whole control locks -- this slot shows a lock icon instead of the usual refresh one.
+        val loopReset = addUi(
+            IconButton(
+                icon = { if (ds.isLive) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
+            ) {
+                if (ds.canToggleLoopHere && !ds.isLive) displays.setLoop(displayId, false)
+            })
+        loopReset.enabledWhen = { ds.canToggleLoopHere && !ds.isLive && ds.loop }
+        loopReset.visibleWhen = notErrored
+
+        val poweredSwitch = addUi(ToggleSwitch(value = { ds.powered }, onToggle = { displays.setPowered(displayId, it) }))
+        poweredSwitch.enabledWhen = { ds.canTogglePowerHere }
+        poweredSwitch.visibleWhen = notErrored
+
+        // Reset-to-default (on). Locked (shown as a lock icon instead of the usual refresh one)
+        // while a watch party or broadcast session is live -- those already have their own
+        // host-driven notion of when the display is "on".
+        val poweredReset = addUi(
+            IconButton(
+                icon = { if (!ds.canTogglePowerHere) IconButton.modIcon("lock") else IconButton.modIcon("refresh") },
+            ) {
+                if (ds.canTogglePowerHere) displays.setPowered(displayId, true)
+            })
+        poweredReset.enabledWhen = { ds.canTogglePowerHere && !ds.powered }
+        poweredReset.visibleWhen = notErrored
 
         val muteButton = addUi(
             IconButton(
@@ -327,7 +380,7 @@ class DisplayMenu private constructor(
                 })
         } else null
 
-        suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController))
+        suggestions = addUi(SuggestionsPanel(::onPickSuggested, ds.suggestionsController, ::onQueueSuggested))
         suggestions.visibleWhen = { !ds.errored && suggestionsRect != null }
         // Locked / Broadcast / Watch party displays only let the owner / admin change the video, so
         // the panel shows an "unavailable" notice to everyone else instead of pickable suggestions.
@@ -339,7 +392,10 @@ class DisplayMenu private constructor(
                 dropdown, audioTrackDropdown, subtitleDropdown,
             )
         settings = SettingsSection(
-            rows = settingsRows(qualityReset, brightnessReset, audio3dReset, syncReset, accessReset),
+            rows = settingsRows(
+                qualityReset, brightnessReset, audio3dReset, syncReset, accessReset,
+                loopButton, loopReset, poweredSwitch, poweredReset, audioRangeReset,
+            ),
             ownerActions = [reportButton, deleteButton],
             buttonTooltips = [
                 deleteButton to { buttonTooltip(ClientMessage.BUTTON_DELETE.key) },
@@ -347,12 +403,18 @@ class DisplayMenu private constructor(
             ],
         )
         errorPanel = ErrorPanel(retryButton, deleteButton, reportButton) { ds.mediaError }
+
+        settingsSearch = addUi(SettingsSearchBox())
+        settingsSearch.visibleWhen = notErrored
     }
 
     private fun settingsRows(
         qualityReset: IconButton,
         brightnessReset: IconButton, audio3dReset: IconButton, syncReset: IconButton,
         accessReset: IconButton,
+        loopButton: IconButton, loopReset: IconButton,
+        poweredSwitch: ToggleSwitch, poweredReset: IconButton,
+        audioRangeReset: IconButton,
     ): List<SettingsSection.Row> {
         val ds = displayScreen
         return [
@@ -414,7 +476,7 @@ class DisplayMenu private constructor(
                     add(tooltipTitle(ClientMessage.BUTTON_ACCESS_TOOLTIP_1.key))
                     add(tooltipBody(ClientMessage.BUTTON_ACCESS_TOOLTIP_2.key))
                     add(literalText(""))
-                    add(tooltipModeBullet(ClientMessage.ACCESS_EVERYONE.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_3.key))
+                    add(tooltipModeBullet(ClientMessage.ACCESS_STAFF.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_3.key))
                     if (ds.supportsRegionAccess) {
                         add(tooltipModeBullet(ClientMessage.ACCESS_REGION.key, ClientMessage.BUTTON_ACCESS_TOOLTIP_4.key))
                     }
@@ -434,6 +496,57 @@ class DisplayMenu private constructor(
                         ),
                     )
                 }
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_LOOP.key, loopButton, loopReset) {
+                buildList {
+                    add(tooltipTitle(ClientMessage.BUTTON_LOOP_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_LOOP_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_LOOP_TOOLTIP_3.key,
+                            translatableText(if (ds.loop) ClientMessage.MODE_LOOP_ON.key else ClientMessage.MODE_LOOP_OFF.key),
+                        ),
+                    )
+                    if (ds.isLive) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_LOOP_TOOLTIP_4.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                }
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_POWERED.key, poweredSwitch, poweredReset) {
+                buildList {
+                    add(tooltipTitle(ClientMessage.BUTTON_POWERED_TOOLTIP_1.key))
+                    add(tooltipBody(ClientMessage.BUTTON_POWERED_TOOLTIP_2.key))
+                    add(literalText(""))
+                    add(
+                        tooltipValue(
+                            ClientMessage.BUTTON_POWERED_TOOLTIP_3.key,
+                            translatableText(if (ds.powered) ClientMessage.MODE_POWERED_ON.key else ClientMessage.MODE_POWERED_OFF.key),
+                        ),
+                    )
+                    if (!ds.canTogglePowerHere) {
+                        add(literalText(""))
+                        add(
+                            ClientMessage.BUTTON_POWERED_TOOLTIP_4.component()
+                                .withStyle { it.withColor(ChatFormatting.YELLOW) },
+                        )
+                    }
+                }
+            },
+            SettingsSection.Row(ClientMessage.BUTTON_AUDIO_RANGE.key, audioRange, audioRangeReset) {
+                [
+                    tooltipTitle(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_1.key),
+                    tooltipBody(ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_2.key),
+                    literalText(""),
+                    tooltipValue(
+                        ClientMessage.BUTTON_AUDIO_RANGE_TOOLTIP_3.key,
+                        audioRangeLabel(ds.audioRange),
+                    ),
+                ]
             },
         ]
     }
@@ -492,11 +605,29 @@ class DisplayMenu private constructor(
         suggestions.setRelatedTo(videoId)
     }
 
+    /**
+     * Adds a suggested/searched result (or a pasted link) to the Queue instead of playing it now --
+     * the small "+" badge on a [SuggestionsPanel] card. Same permission as [onPickSuggested]
+     * (queueing is just a deferred video change); unlike picking, nothing here is playing yet, so
+     * there's no related-video list or title/metadata cache to update.
+     */
+    private fun onQueueSuggested(info: MediaSearchResult) {
+        val ds = displayScreen
+        if (!ds.canSetVideoHere) return
+        DreamServices.registry.get(CoreServices.DISPLAY).queueAdd(DisplayId(ds.uuid), info.getWatchUrl(), ds.lang)
+
+        // A pasted link exists nowhere else, so remember it locally the moment it is used
+        if (info.isCustom) {
+            Stores.custom.remember(info.getWatchUrl(), info.title)
+        }
+    }
+
     override fun drawScreen(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float) {
         drawScreenBackground(g)
         val ds = displayScreen
 
         modLabel.draw(g, UiTheme.SCREEN_PADDING, 6)
+        drawHoverHint(g)
         resyncQualitySlider()
         resyncModeSlider()
         audio3d.syncToCurrent()
@@ -513,7 +644,10 @@ class DisplayMenu private constructor(
         suggestionsRect = layout.suggestions
 
         g.drawPanel(font, layout.preview, ClientMessage.UI_PREVIEW.component().string)
-        g.drawPanel(font, layout.settings, ClientMessage.UI_SETTINGS.component().string)
+        val settingsTitle = ClientMessage.UI_SETTINGS.component().string
+        g.drawPanel(font, layout.settings, settingsTitle)
+        placeSettingsSearch(layout.settings, settingsTitle)
+        settings.filter = settingsSearch.value
         preview.render(g, layout.preview, mouseX, mouseY)
         settings.render(g, layout.settings)
 
@@ -533,6 +667,43 @@ class DisplayMenu private constructor(
         suggestions.redrawSortDropdownOnTop(g, mouseX, mouseY)
         //?}
         settings.renderTooltips(g, mouseX, mouseY, toRealX(mouseX), toRealY(mouseY))
+    }
+
+    /**
+     * Draws the "Hover a setting to see what it does." hint right-aligned on the same header row
+     * as [modLabel], so the two never collide -- the hint is simply skipped on a window too narrow
+     * to fit both, the same graceful-degradation this screen already applies to the settings-search
+     * box in [placeSettingsSearch].
+     */
+    private fun drawHoverHint(g: GuiGraphicsCompat) {
+        val hint = ClientMessage.UI_HOVER_HINT.component().withStyle(Style.EMPTY.withBold(true))
+        val hintW = font.width(hint)
+        val creditsRight = UiTheme.SCREEN_PADDING + modLabel.occupiedWidth
+        val hintX = width - UiTheme.SCREEN_PADDING - hintW
+        if (hintX <= creditsRight + 16) return
+        g.drawText(font, hint, hintX, 6, UiTheme.TEXT_SECONDARY, true)
+    }
+
+    /**
+     * Right-aligns the settings-search box into the same title row as [title], so it never
+     * overlaps the panel's own label -- narrow panels get a correspondingly narrow box instead of
+     * clipping or sitting on top of the text. [UiWidget.visibleWhen] (set once in [init], to
+     * [notErrored]) already covers the error-panel case; this only ever narrows that further for
+     * this one frame, the same pattern [SettingsSection] itself uses to filter its rows.
+     */
+    private fun placeSettingsSearch(panel: UiRect, title: String) {
+        val titleW = font.width(title)
+        val boxH = font.lineHeight + 4
+        val boxY = panel.y + UiTheme.PANEL_PADDING_Y - 2
+        val available = panel.w - UiTheme.PANEL_PADDING_X * 2 - titleW - 10
+        val boxW = available.coerceIn(0, 110)
+        if (boxW < 40) {
+            // Too little room next to the title to be usable -- hide it rather than draw an
+            // unreadably narrow sliver.
+            settingsSearch.shown = false
+            return
+        }
+        settingsSearch.place(UiRect(panel.right - UiTheme.PANEL_PADDING_X - boxW, boxY, boxW, boxH))
     }
 
     private fun resyncQualitySlider() {
@@ -577,6 +748,7 @@ class DisplayMenu private constructor(
         val seekStep = if (coarse) SEEK_STEP_COARSE_NANOS else SEEK_STEP_NANOS
         val volumeStep = if (coarse) VOLUME_STEP_COARSE else VOLUME_STEP
         if (::suggestions.isInitialized && suggestions.isTyping) return false
+        if (::settingsSearch.isInitialized && settingsSearch.isTyping) return false
         val ds = displayScreen
         if (ds.errored) return false
         val displayId = DisplayId(ds.uuid)
@@ -632,6 +804,13 @@ class DisplayMenu private constructor(
     override fun onMouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
         val mx = event.x().toInt()
         val my = event.y().toInt()
+        // Unlike the suggestions panel's own nested search box, this one is a standalone screen
+        // child -- clicking a slider or the video preview never calls into it, so it never notices
+        // on its own that focus moved elsewhere. Tell it explicitly on every click outside its own
+        // bounds, same as every other click dispatched here, before the vanilla child dispatch below.
+        if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
+            settingsSearch.unfocus()
+        }
         val onPopoutButton = popoutButton.isMouseOver(mx.toDouble(), my.toDouble())
         if (dropdown.visible && MouseButtons.isLeft(event.button()) && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mx.toDouble(), my.toDouble())
@@ -654,6 +833,9 @@ class DisplayMenu private constructor(
     /*override fun onMouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val mx = mouseX.toInt()
         val my = mouseY.toInt()
+        if (::settingsSearch.isInitialized && !settingsSearch.isMouseOver(mx.toDouble(), my.toDouble())) {
+            settingsSearch.unfocus()
+        }
         val onPopoutButton = popoutButton.isMouseOver(mouseX, mouseY)
         if (dropdown.visible && button == 0 && !onPopoutButton && dropdown.handleClick(mx, my)) return true
         val onAudioTrackButton = audioTrackButton.isMouseOver(mouseX, mouseY)
@@ -701,9 +883,29 @@ class DisplayMenu private constructor(
         return list[idx].toString()
     }
 
+    /** Bottom of the slider (fraction 0.0) always means "Auto": `null`, use each viewer's own default. */
+    private fun audioRangeFraction(blocks: Int?): Double {
+        if (blocks == null) return 0.0
+        val clamped = blocks.coerceIn(AUDIO_RANGE_MIN, AUDIO_RANGE_MAX)
+        return (clamped - AUDIO_RANGE_MIN).toDouble() / (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
+    }
+
+    private fun audioRangeFromFraction(fraction: Double): Int? {
+        if (fraction <= AUDIO_RANGE_STEP_FRACTION / 2) return null
+        val raw = AUDIO_RANGE_MIN + fraction * (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
+        return (raw / AUDIO_RANGE_STEP).roundToInt() * AUDIO_RANGE_STEP
+    }
+
+    private fun audioRangeLabel(blocks: Int?): String =
+        blocks?.toString() ?: ClientMessage.MODE_AUDIO_RANGE_AUTO.component().string
+
     companion object {
         private const val SEEK_STEP_NANOS = 5_000_000_000L
         private const val VOLUME_STEP = 0.025
+        private const val AUDIO_RANGE_MIN = 8
+        private const val AUDIO_RANGE_MAX = 128
+        private const val AUDIO_RANGE_STEP = 8
+        private const val AUDIO_RANGE_STEP_FRACTION = AUDIO_RANGE_STEP.toDouble() / (AUDIO_RANGE_MAX - AUDIO_RANGE_MIN)
         private const val SEEK_STEP_COARSE_NANOS = 15_000_000_000L
         private const val VOLUME_STEP_COARSE = 0.05
         private const val KEY_SPACE = InputConstants.KEY_SPACE
@@ -758,13 +960,15 @@ class DisplayMenu private constructor(
 
         private fun accessModesFor(ds: DisplayScreen): List<DisplayAccess> =
             if (ds.supportsRegionAccess || ds.access == DisplayAccess.REGION) {
-                [DisplayAccess.EVERYONE, DisplayAccess.REGION, DisplayAccess.LOCKED]
+                [DisplayAccess.STAFF, DisplayAccess.REGION, DisplayAccess.LOCKED]
             } else {
-                [DisplayAccess.EVERYONE, DisplayAccess.LOCKED]
+                [DisplayAccess.STAFF, DisplayAccess.LOCKED]
             }
 
         private fun accessLevelLabel(access: DisplayAccess): String = when (access) {
-            DisplayAccess.EVERYONE -> ClientMessage.ACCESS_EVERYONE.key
+            // EVERYONE is retired and unreachable post-migration (see DisplayAccess.fromWire) --
+            // handled here only so this stays exhaustive.
+            DisplayAccess.EVERYONE, DisplayAccess.STAFF -> ClientMessage.ACCESS_STAFF.key
             DisplayAccess.REGION -> ClientMessage.ACCESS_REGION.key
             DisplayAccess.LOCKED -> ClientMessage.ACCESS_LOCKED.key
         }

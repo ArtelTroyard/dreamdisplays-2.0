@@ -42,6 +42,11 @@ data class DisplayInfo(
     @ProtoNumber(23) val depth: Int = 1,
     @ProtoNumber(24) val conforming: Boolean = false,
     @ProtoNumber(25) val customData: Map<String, ByteArray> = emptyMap(),
+    @ProtoNumber(26) val loop: Boolean = false,
+    /** Max audible distance in blocks; `-1` means "use each viewer's own default". */
+    @ProtoNumber(27) val audioRange: Int = -1,
+    /** Whether the display is turned on; `false` means every viewer blanks its screen. */
+    @ProtoNumber(28) val powered: Boolean = true,
 ) : DreamPacket
 
 /**
@@ -97,6 +102,52 @@ data class SetLocked(
     @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
     @ProtoNumber(2) val locked: Boolean = true,
     @ProtoNumber(3) val access: Int = -1,
+) : DreamPacket
+
+/**
+ * Client changes whether a display replays its video from the start instead of stopping
+ * at the end.
+ */
+@Serializable
+data class SetLoop(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val loop: Boolean = true,
+) : DreamPacket
+
+/**
+ * Client turns a display on or off. While off, every client viewing it blanks its screen and
+ * tears down its own local player; the authoritative timeline (for [SYNCED][com.dreamdisplays.api.playback.model.PlaybackMode.SYNCED]
+ * / [BROADCAST][com.dreamdisplays.api.playback.model.PlaybackMode.BROADCAST] displays) keeps
+ * ticking underneath, so turning the display back on never desyncs it.
+ */
+@Serializable
+data class SetPowered(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val powered: Boolean = true,
+) : DreamPacket
+
+/**
+ * Sets the max distance in blocks this display's audio can be heard at. `-1` resets it to
+ * "use each viewer's own default" -- it only ever narrows a viewer's own cap, never widens it.
+ */
+@Serializable
+data class SetAudioRange(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val range: Int = -1,
+) : DreamPacket
+
+/**
+ * Client appends a video to a display's Queue instead of setting it as the one playing now --
+ * e.g. picking a search result or pasting a link and choosing "Add to queue" over "Play now".
+ * Subject to the same permission, URL policy and proximity checks as [SetVideo] (queueing is just
+ * a deferred video change), plus the queue's own size cap; mirrors onto a linked Sync Group
+ * sibling, same as `/display queue add`.
+ */
+@Serializable
+data class QueueAdd(
+    @ProtoNumber(1) val id: @Serializable(UuidSerializer::class) UUID = ZERO_UUID,
+    @ProtoNumber(2) val url: String = "",
+    @ProtoNumber(3) val lang: String = "",
 ) : DreamPacket
 
 /**

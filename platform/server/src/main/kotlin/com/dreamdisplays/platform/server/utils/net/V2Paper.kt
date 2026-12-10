@@ -90,6 +90,10 @@ object PaperV2Networking : PluginMessageListener {
             is ReportDisplay -> DisplayManager.report(packet.id, player)
             is SetVideo -> DisplayActions.setVideo(player, packet.id, packet.url, packet.lang)
             is SetLocked -> DisplayActions.setAccess(player, packet.id, packet.accessLevel())
+            is SetLoop -> DisplayActions.setLoop(player, packet.id, packet.loop)
+            is SetPowered -> DisplayActions.setPowered(player, packet.id, packet.powered)
+            is SetAudioRange -> DisplayActions.setAudioRange(player, packet.id, packet.range.takeIf { it > 0 })
+            is QueueAdd -> DisplayActions.queueAdd(player, packet.id, packet.url, packet.lang)
             is SetMode -> DisplayActions.setMode(
                 player,
                 packet.id,
@@ -115,6 +119,26 @@ object PaperV2Networking : PluginMessageListener {
                 PipPinManager.pin(player.uniqueId, packet.id)
             } else {
                 PipPinManager.unpin(player.uniqueId, packet.id)
+            }
+
+            is AdminSetPowered -> {
+                DisplayActions.adminSetPowered(player, packet.id, packet.powered)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLoop -> {
+                DisplayActions.adminSetLoop(player, packet.id, packet.loop)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminDeleteDisplay -> {
+                DisplayActions.adminDelete(player, packet.id)
+                DisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetAllPowered -> {
+                DisplayActions.adminSetAllPowered(player, packet.powered)
+                DisplayActions.sendAdminList(player)
             }
 
             else -> logger.debug("Ignoring non-serverbound v2 packet {}.", packet::class.simpleName)

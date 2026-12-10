@@ -5,6 +5,8 @@ import com.dreamdisplays.core.server.utils.net.CustomMediaGate
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -28,6 +30,7 @@ import com.dreamdisplays.core.server.utils.VersionUtil
 import com.dreamdisplays.platform.server.utils.WorldGuardRegions
 import io.github.arnodoelinger.platformweaver.PaperOnly
 import net.kyori.adventure.text.TextReplacementConfig
+import org.bukkit.Bukkit
 import org.bukkit.entity.Player
 import org.jspecify.annotations.NullMarked
 import org.semver4j.Semver
@@ -111,6 +114,50 @@ object DisplayActions {
         DisplayManager.broadcastUpdate(displayData)
         TimelineManager.onVideoChanged(displayData)
         ServerApiHost.current?.urlChanged(displayData)
+
+        // Sync Groups: echo the new video onto a linked sibling display, if any.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            sibling.url = url
+            sibling.lang = sanitizedLang
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+            TimelineManager.onVideoChanged(sibling)
+            ServerApiHost.current?.urlChanged(sibling)
+        }
+    }
+
+    /**
+     * Appends a client-supplied URL / language to a display's Queue -- e.g. picking a search
+     * result or pasting a link and choosing "Add to queue" over "Play now". Subject to the same
+     * permission, URL policy, and proximity checks as [setVideo] (queueing is just a deferred
+     * video change), plus the queue's own size cap. Mirrors onto a linked Sync Group sibling, same
+     * as `/display queue add`.
+     */
+    fun queueAdd(player: Player, displayId: UUID, url: String, lang: String) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!MediaUrlPolicy.isAllowed(url)) return
+        CustomMediaGate.refusalKey(
+            url,
+            PaperServer.config.settings.customMediaPolicy,
+            player.hasPermission(PaperServer.config.permissions.custom),
+            player.uniqueId,
+        )?.let { return MessageUtil.sendMessage(player, it) }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.queue.size >= PaperServer.config.settings.maxQueueSize) {
+            ServerMessage.DISPLAY_QUEUE_FULL.sendTo(player)
+            return
+        }
+
+        val entry = QueueEntry(url, MediaUrlPolicy.sanitizeLang(lang))
+        displayData.queue.add(entry)
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        ServerMessage.SETTED_QUEUE_ADD.sendTo(player, displayData.queue.size.toString())
+
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            sibling.queue.add(entry)
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+        }
     }
 
     /**
@@ -126,6 +173,155 @@ object DisplayActions {
 
         runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
         DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Sets whether a display owned by [player] replays from the start instead of stopping
+     * at the end, persists it, and rebroadcasts.
+     */
+    fun setLoop(player: Player, displayId: UUID, loop: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.loop = loop
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Turns a display owned by [player] on or off, persists it, and rebroadcasts. The
+     * authoritative timeline (if any) is left untouched -- only the `powered` flag changes -- so
+     * clients independently stop/resume rendering without the shared clock ever being paused.
+     */
+    fun setPowered(player: Player, displayId: UUID, powered: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canTogglePower(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.powered = powered
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Sets the max distance in blocks a display owned by [player] can be heard at. `range` of
+     * `null` resets it to "use each viewer's own default". Only ever narrows what a viewer's own
+     * client already allows; never widens it.
+     */
+    fun setAudioRange(player: Player, displayId: UUID, range: Int?) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.audioRange = range?.coerceAtLeast(1)
+
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Gathers every display currently loaded on the server into one summary list for the
+     * requesting admin's `/display admin` screen. Requires [PaperServer.config.permissions.deleteOthers];
+     * returns an empty list for anyone else (the packet handler never trusts the client either way).
+     */
+    fun adminListDisplays(player: Player): List<AdminDisplaySummary> {
+        if (!isAdmin(player)) return []
+        val ownerNameCache = mutableMapOf<UUID, String?>()
+        return DisplayManager.getDisplays()
+            .filterIsInstance<PaperDisplayData>()
+            .sortedWith(
+                compareBy(
+                    { it.pos1.world?.name ?: "" },
+                    { it.pos1.blockX },
+                    { it.pos1.blockY },
+                    { it.pos1.blockZ },
+                    { it.id.toString() },
+                )
+            )
+            .map { d ->
+                AdminDisplaySummary(
+                    id = d.id,
+                    ownerId = d.ownerId,
+                    ownerName = ownerNameCache.getOrPut(d.ownerId) { Bukkit.getOfflinePlayer(d.ownerId).name } ?: "",
+                    world = d.pos1.world?.name ?: "",
+                    x = d.pos1.blockX, y = d.pos1.blockY, z = d.pos1.blockZ,
+                    url = d.url,
+                    powered = d.powered,
+                    loop = d.loop,
+                    locked = d.isLocked,
+                    linked = d.linkedTo != null,
+                    modeLabel = d.mode.name,
+                )
+            }
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the current server-wide display listing.
+     */
+    fun sendAdminList(player: Player) {
+        PacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
+    }
+
+    /**
+     * Admin action: forces a specific display's `powered` state, bypassing the usual physical
+     * proximity check -- the Admin screen manages displays server-wide, not just nearby ones.
+     * Re-checks [isAdmin] itself regardless of how the packet reached here.
+     */
+    fun adminSetPowered(player: Player, displayId: UUID, powered: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+
+        displayData.powered = powered
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Admin action: forces a specific display's `loop` state, bypassing the usual physical
+     * proximity check.
+     */
+    fun adminSetLoop(player: Player, displayId: UUID, loop: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+
+        displayData.loop = loop
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        DisplayManager.broadcastUpdate(displayData)
+    }
+
+    /**
+     * Admin action: deletes a display outright, bypassing the usual physical proximity check.
+     */
+    fun adminDelete(player: Player, displayId: UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) ?: return
+
+        ServerApiHost.current?.askDelete(displayData, player.uniqueId)?.let { reason ->
+            if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
+            return
+        }
+        DisplayManager.delete(displayId)
+    }
+
+    /**
+     * Admin bulk action: the Admin screen's "Enable all" / "Disable all" button -- forces every
+     * display currently loaded on the server to [powered] in one go.
+     */
+    fun adminSetAllPowered(player: Player, powered: Boolean) {
+        if (!isAdmin(player)) return
+        DisplayManager.getDisplays().filterIsInstance<PaperDisplayData>().forEach { displayData ->
+            displayData.powered = powered
+            runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+            DisplayManager.broadcastUpdate(displayData)
+        }
     }
 
     /**
@@ -155,6 +351,69 @@ object DisplayActions {
     fun playbackCommand(player: Player, displayId: UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uniqueId, action, positionMs)
+
+        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
+        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? PaperDisplayData })?.let { sibling ->
+            TimelineManager.onCommand(sibling, player.uniqueId, action, positionMs)
+        }
+    }
+
+    /**
+     * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
+     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
+     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
+     * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
+     * something else, and -- unless [player] is staff -- counts against their
+     * [com.dreamdisplays.core.server.config.ServerConfigModel.SettingsSection.maxLinksPerPlayer] cap.
+     */
+    fun link(player: Player, displayId: UUID, otherId: UUID) {
+        if (displayId == otherId) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        val otherData = DisplayManager.getDisplayData(otherId) as? PaperDisplayData ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
+        if (!PlaybackPermissions.canLink(lockContext(otherData, player))) return
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.linkedTo != null || otherData.linkedTo != null) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) && DisplayManager.getDisplays()
+                .filterIsInstance<PaperDisplayData>()
+                .count { it.ownerId == player.uniqueId && it.linkedTo != null } >= PaperServer.config.settings.maxLinksPerPlayer
+        ) return
+
+        displayData.linkedTo = otherData.id
+        otherData.linkedTo = displayData.id
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        runAsync { PaperServer.getInstance().storage.saveDisplay(otherData) }
+        DisplayManager.broadcastUpdate(displayData)
+        DisplayManager.broadcastUpdate(otherData)
+    }
+
+    /**
+     * Unlinks [displayId] from its Sync Group sibling, if any, and clears the sibling's own
+     * [com.dreamdisplays.platform.server.datatypes.display.DisplayData.linkedTo] too, since a link
+     * is always mutual.
+     */
+    fun unlink(player: Player, displayId: UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? PaperDisplayData ?: return
+        val siblingId = displayData.linkedTo ?: return
+        if (!player.hasPermission(PaperServer.config.permissions.lock)) return
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) return
+
+        displayData.linkedTo = null
+        runAsync { PaperServer.getInstance().storage.saveDisplay(displayData) }
+        DisplayManager.broadcastUpdate(displayData)
+
+        (DisplayManager.getDisplayData(siblingId) as? PaperDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            runAsync { PaperServer.getInstance().storage.saveDisplay(sibling) }
+            DisplayManager.broadcastUpdate(sibling)
+        }
     }
 
     /**
@@ -296,6 +555,8 @@ object DisplayActions {
                 display.isSync,
                 display.isLocked,
                 display.access,
+                display.loop,
+                display.audioRange ?: -1,
                 display.mode,
                 display.qualityCap,
                 display.rotation,
@@ -303,6 +564,7 @@ object DisplayActions {
                 isRegionMember = { WorldGuardRegions.isRegionMember(it, display.pos1) },
                 depth = display.depth, conforming = display.conforming,
                 customData = display.customData.toMap(),
+                powered = display.powered,
             )
         }
     }

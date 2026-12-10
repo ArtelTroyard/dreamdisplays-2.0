@@ -8,8 +8,12 @@ import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
 import com.dreamdisplays.core.display.DisplayExecutor
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
+import com.dreamdisplays.core.protocol.common.packets.QueueAdd
 import com.dreamdisplays.core.protocol.common.packets.ReportDisplay
 import com.dreamdisplays.core.protocol.common.packets.SetLocked
+import com.dreamdisplays.core.protocol.common.packets.SetLoop
+import com.dreamdisplays.core.protocol.common.packets.SetPowered
+import com.dreamdisplays.core.protocol.common.packets.SetAudioRange
 import com.dreamdisplays.core.storage.DisplayStorage
 import com.dreamdisplays.platform.client.DreamDisplaysInit
 import com.dreamdisplays.platform.client.display.command.DisplayCommand.*
@@ -46,6 +50,28 @@ class ScreenCommands : DisplayExecutor {
         // TODO: remove this in 2.0.0
         // locked is filled in as well so a pre-1.10 server still gets the closest thing it understands
         DreamDisplaysInit.sendPacket(SetLocked(id.uuid, access != DisplayAccess.EVERYONE, access.wire))
+    }
+
+    override fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = update(SET_LOOP, id) { screen ->
+        screen.loop = loop
+        DreamDisplaysInit.sendPacket(SetLoop(id.uuid, loop))
+    }
+
+    override fun setPowered(id: DisplayId, powered: Boolean): DisplayInfo? = update(SET_POWERED, id) { screen ->
+        screen.powered = powered
+        DreamDisplaysInit.sendPacket(SetPowered(id.uuid, powered))
+    }
+
+    override fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = update(SET_AUDIO_RANGE, id) { screen ->
+        screen.audioRange = range
+        DreamDisplaysInit.sendPacket(SetAudioRange(id.uuid, range ?: -1))
+    }
+
+    // No local field to update optimistically -- the queue itself isn't tracked client-side, so
+    // this just fires the request and returns the display's unchanged current snapshot. The
+    // server sends a chat confirmation (or refusal) back, same as `/display queue add`.
+    override fun queueAdd(id: DisplayId, url: String, lang: String?): DisplayInfo? = update(QUEUE_ADD, id) { screen ->
+        DreamDisplaysInit.sendPacket(QueueAdd(id.uuid, url, lang ?: screen.lang ?: ""))
     }
 
     override fun delete(id: DisplayId): Boolean = execute(DELETE, id) { screen ->

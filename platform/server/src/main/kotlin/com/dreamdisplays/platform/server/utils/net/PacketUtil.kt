@@ -4,6 +4,8 @@ import com.dreamdisplays.core.server.utils.net.V2PlayerTracker
 import com.dreamdisplays.api.display.model.property.DisplayRotation
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplayList
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.core.protocol.common.packets.ClearCache
 import com.dreamdisplays.core.protocol.common.packets.DisplayDelete
 import com.dreamdisplays.core.protocol.common.packets.DisplayInfo
@@ -72,6 +74,8 @@ object PacketUtil {
         isSync: Boolean,
         isLocked: Boolean = true,
         access: DisplayAccess = DisplayAccess.DEFAULT,
+        loop: Boolean = true,
+        audioRange: Int = -1,
         mode: PlaybackMode = if (isSync) PlaybackMode.SYNCED else PlaybackMode.LOCAL,
         qualityCap: Int = 0,
         rotation: DisplayRotation = DisplayRotation.NONE,
@@ -84,6 +88,7 @@ object PacketUtil {
         depth: Int = 1,
         conforming: Boolean = false,
         customData: Map<String, ByteArray> = emptyMap(),
+        powered: Boolean = true,
     ) {
         val isVertical = facing == BlockFace.UP || facing == BlockFace.DOWN
         val recipients = v2Players(players).filter { canReceive(it.uniqueId, isVertical, conforming) }
@@ -100,6 +105,9 @@ object PacketUtil {
             access = access.wire, inRegion = inRegion,
             depth = depth.coerceAtLeast(1), conforming = conforming,
             customData = customData,
+            loop = loop,
+            audioRange = audioRange,
+            powered = powered,
         )
         if (access == DisplayAccess.REGION && isRegionMember != null) {
             recipients.forEach { player ->
@@ -130,6 +138,13 @@ object PacketUtil {
     fun sendClearCache(players: List<Player?>, displayUuids: List<UUID>) {
         if (displayUuids.isEmpty()) return
         PaperV2Networking.send(v2Players(players), ClearCache(displayUuids))
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the full server-wide display listing.
+     */
+    fun sendAdminDisplayList(player: Player, displays: List<AdminDisplaySummary>) {
+        PaperV2Networking.send(v2Players([player]), AdminDisplayList(displays))
     }
 
     private fun v2Players(players: List<Player?>): List<Player> =

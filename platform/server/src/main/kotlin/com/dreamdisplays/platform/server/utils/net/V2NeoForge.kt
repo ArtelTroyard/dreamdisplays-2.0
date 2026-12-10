@@ -98,6 +98,10 @@ object NeoForgeV2Networking {
             is ReportDisplay -> DisplayManager.report(packet.id, player, server)
             is SetVideo -> VanillaDisplayActions.setVideo(player, server, packet.id, packet.url, packet.lang)
             is SetLocked -> VanillaDisplayActions.setAccess(player, server, packet.id, packet.accessLevel())
+            is SetLoop -> VanillaDisplayActions.setLoop(player, server, packet.id, packet.loop)
+            is SetPowered -> VanillaDisplayActions.setPowered(player, server, packet.id, packet.powered)
+            is SetAudioRange -> VanillaDisplayActions.setAudioRange(player, server, packet.id, packet.range.takeIf { it > 0 })
+            is QueueAdd -> VanillaDisplayActions.queueAdd(player, server, packet.id, packet.url, packet.lang)
             is SetMode -> VanillaDisplayActions.setMode(
                 player,
                 server,
@@ -124,6 +128,26 @@ object NeoForgeV2Networking {
                 PipPinManager.pin(player.uuid, packet.id)
             } else {
                 PipPinManager.unpin(player.uuid, packet.id)
+            }
+
+            is AdminSetPowered -> {
+                VanillaDisplayActions.adminSetPowered(player, server, packet.id, packet.powered)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetLoop -> {
+                VanillaDisplayActions.adminSetLoop(player, server, packet.id, packet.loop)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminDeleteDisplay -> {
+                VanillaDisplayActions.adminDelete(player, packet.id)
+                VanillaDisplayActions.sendAdminList(player)
+            }
+
+            is AdminSetAllPowered -> {
+                VanillaDisplayActions.adminSetAllPowered(player, server, packet.powered)
+                VanillaDisplayActions.sendAdminList(player)
             }
 
             else -> logger.debug("Ignoring non-serverbound v2 packet {}.", packet::class.simpleName)

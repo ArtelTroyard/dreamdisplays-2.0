@@ -8,6 +8,8 @@ import net.minecraft.server.players.NameAndId
 import com.dreamdisplays.api.playback.model.DisplayAccess
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.api.playback.model.QueueEntry
+import com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.WatchPartyAction
 import com.dreamdisplays.shared.policy.MediaUrlPolicy
@@ -186,6 +188,54 @@ object VanillaDisplayActions {
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
         TimelineManager.onVideoChanged(displayData)
         ServerApiHost.current?.urlChanged(displayData)
+
+        // Sync Groups: echo the new video onto a linked sibling display, if any.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            sibling.url = url
+            sibling.lang = sanitizedLang
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+            TimelineManager.onVideoChanged(sibling)
+            ServerApiHost.current?.urlChanged(sibling)
+        }
+    }
+
+    /**
+     * Appends a client-supplied URL / language to a display's Queue -- e.g. picking a search
+     * result or pasting a link and choosing "Add to queue" over "Play now". Subject to the same
+     * permission, URL policy, and proximity checks as [setVideo] (queueing is just a deferred
+     * video change), plus the queue's own size cap. Mirrors onto a linked Sync Group sibling, same
+     * as `/display queue add`.
+     */
+    fun queueAdd(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, url: String, lang: String) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+        if (!PlaybackPermissions.canSetVideo(context(displayData, player))) return
+        if (!MediaUrlPolicy.isAllowed(url)) return
+        CustomMediaGate.refusalKey(
+            url,
+            VanillaServerState.config.settings.customMediaPolicy,
+            VanillaPermissions.has(
+                player,
+                VanillaServerState.config.permissions.custom,
+                VanillaPermissions.Fallback.EVERYONE,
+            ),
+            player.uuid,
+        )?.let { return MessageUtil.sendMessage(player, it) }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.queue.size >= VanillaServerState.config.settings.maxQueueSize) {
+            ServerMessage.DISPLAY_QUEUE_FULL.sendTo(player)
+            return
+        }
+
+        val entry = QueueEntry(url, MediaUrlPolicy.sanitizeLang(lang))
+        displayData.queue.add(entry)
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        ServerMessage.SETTED_QUEUE_ADD.sendTo(player, displayData.queue.size.toString())
+
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            sibling.queue.add(entry)
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+        }
     }
 
     /**
@@ -209,6 +259,184 @@ object VanillaDisplayActions {
 
         val receivers = DisplayManager.getReceivers(displayData, server)
         VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
+     * Sets whether a display owned by [player] replays from the start instead of stopping
+     * at the end, persists it, and rebroadcasts.
+     */
+    fun setLoop(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, loop: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canToggleLoop(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.loop = loop
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+
+        TimelineManager.onLoopChanged(displayData)
+        val receivers = DisplayManager.getReceivers(displayData, server)
+        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
+     * Turns a display owned by [player] on or off, persists it, and rebroadcasts. The
+     * authoritative timeline (if any) is left untouched -- only the `powered` flag changes -- so
+     * clients independently stop/resume rendering without the shared clock ever being paused.
+     */
+    fun setPowered(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, powered: Boolean) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canTogglePower(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.powered = powered
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+
+        val receivers = DisplayManager.getReceivers(displayData, server)
+        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
+     * Sets the max distance in blocks a display owned by [player] can be heard at. `range` of
+     * `null` resets it to "use each viewer's own default". Only ever narrows what a viewer's own
+     * client already allows; never widens it.
+     */
+    fun setAudioRange(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, range: Int?) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canChangeAudioRange(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+
+        displayData.audioRange = range?.coerceAtLeast(1)
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+
+        val receivers = DisplayManager.getReceivers(displayData, server)
+        VanillaPacketUtil.sendDisplayInfo(receivers, displayData)
+    }
+
+    /**
+     * Gathers every display currently loaded on the server into one summary list for the
+     * requesting admin's `/display admin` screen. Requires [VanillaServerState.config]'s
+     * `delete_others` node; returns an empty list for anyone else (the packet handler never trusts
+     * the client either way). Owner names are resolved from currently-online players only, same as
+     * [VanillaListCommand].
+     */
+    fun adminListDisplays(player: ServerPlayer): List<AdminDisplaySummary> {
+        if (!isAdmin(player)) return []
+        val server = player.server
+        val ownerNameCache = mutableMapOf<java.util.UUID, String?>()
+        return DisplayManager.getDisplays()
+            .filterIsInstance<VanillaDisplayData>()
+            .sortedWith(
+                compareBy(
+                    { it.worldKey },
+                    { it.minX },
+                    { it.minY },
+                    { it.minZ },
+                    { it.id.toString() },
+                )
+            )
+            .map { d ->
+                AdminDisplaySummary(
+                    id = d.id,
+                    ownerId = d.ownerId,
+                    ownerName = ownerNameCache.getOrPut(d.ownerId) {
+                        server.playerList.players.find { it.uuid == d.ownerId }?.name?.string
+                    } ?: "",
+                    world = d.worldKey.substringAfterLast(':'),
+                    x = d.minX, y = d.minY, z = d.minZ,
+                    url = d.url,
+                    powered = d.powered,
+                    loop = d.loop,
+                    locked = d.isLocked,
+                    linked = d.linkedTo != null,
+                    modeLabel = d.mode.name,
+                )
+            }
+    }
+
+    /**
+     * Sends [player]'s `/display admin` screen the current server-wide display listing.
+     */
+    fun sendAdminList(player: ServerPlayer) {
+        VanillaPacketUtil.sendAdminDisplayList(player, adminListDisplays(player))
+    }
+
+    /**
+     * Admin action: forces a specific display's `powered` state, bypassing the usual physical
+     * proximity check -- the Admin screen manages displays server-wide, not just nearby ones.
+     * Re-checks [isAdmin] itself regardless of how the packet reached here.
+     */
+    fun adminSetPowered(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, powered: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+
+        displayData.powered = powered
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Admin action: forces a specific display's `loop` state, bypassing the usual physical
+     * proximity check.
+     */
+    fun adminSetLoop(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, loop: Boolean) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
+
+        displayData.loop = loop
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        TimelineManager.onLoopChanged(displayData)
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+    }
+
+    /**
+     * Admin action: deletes a display outright, bypassing the usual physical proximity check.
+     */
+    fun adminDelete(player: ServerPlayer, displayId: java.util.UUID) {
+        if (!isAdmin(player)) return
+        val displayData = DisplayManager.getDisplayData(displayId) ?: return
+
+        ServerApiHost.current?.askDelete(displayData, player.uuid)?.let { reason ->
+            if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)
+            return
+        }
+        DisplayManager.delete(displayData)
+    }
+
+    /**
+     * Admin bulk action: the Admin screen's "Enable all" / "Disable all" button -- forces every
+     * display currently loaded on the server to [powered] in one go.
+     */
+    fun adminSetAllPowered(player: ServerPlayer, server: MinecraftServer, powered: Boolean) {
+        if (!isAdmin(player)) return
+        DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>().forEach { displayData ->
+            displayData.powered = powered
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        }
     }
 
     /**
@@ -243,6 +471,85 @@ object VanillaDisplayActions {
     fun playbackCommand(player: ServerPlayer, displayId: java.util.UUID, action: PlaybackAction, positionMs: Long) {
         val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
         TimelineManager.onCommand(displayData, player.uuid, action, positionMs)
+
+        // Sync Groups: echo the same intent to a linked sibling. onCommand already no-ops for a
+        // sibling that isn't in SYNCED mode or that the player isn't near, which is what we want.
+        (displayData.linkedTo?.let { DisplayManager.getDisplayData(it) as? VanillaDisplayData })?.let { sibling ->
+            TimelineManager.onCommand(sibling, player.uuid, action, positionMs)
+        }
+    }
+
+    /**
+     * Links [displayId] and [otherId] into a Sync Group: from now on, a video change or playback
+     * command (play / pause / seek / restart) applied to either echoes onto the other. Each display
+     * still keeps its own independent mode and timeline otherwise -- this is not a shared timeline.
+     * Requires [player] to be allowed to lock *both* displays, requires the two displays to be
+     * physically adjacent (see [DisplayManager.areAdjacent]), requires neither is already linked to
+     * something else, and -- unless [player] is staff -- counts against their
+     * [com.dreamdisplays.core.server.config.ServerConfigModel.SettingsSection.maxLinksPerPlayer] cap.
+     */
+    fun link(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID, otherId: java.util.UUID) {
+        if (displayId == otherId) return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        val otherData = DisplayManager.getDisplayData(otherId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player)) ||
+            !PlaybackPermissions.canLink(lockContext(otherData, player))
+        ) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!DisplayManager.isPlayerInRange(player, displayData)) return
+        if (displayData.linkedTo != null || otherData.linkedTo != null) return
+        if (!DisplayManager.areAdjacent(displayData, otherData)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!isAdmin(player) && DisplayManager.getDisplays()
+                .filterIsInstance<VanillaDisplayData>()
+                .count { it.ownerId == player.uuid && it.linkedTo != null } >= VanillaServerState.config.settings.maxLinksPerPlayer
+        ) return
+
+        displayData.linkedTo = otherData.id
+        otherData.linkedTo = displayData.id
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(otherData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(otherData, server), otherData)
+    }
+
+    /**
+     * Unlinks [displayId] from its Sync Group sibling, if any, and clears the sibling's own
+     * [com.dreamdisplays.platform.server.datatypes.display.DisplayData.linkedTo] too, since a link
+     * is always mutual.
+     */
+    fun unlink(player: ServerPlayer, server: MinecraftServer, displayId: java.util.UUID) {
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData
+            ?: return ServerMessage.NO_DISPLAY.sendTo(player)
+        val siblingId = displayData.linkedTo ?: return
+        if (!VanillaPermissions.has(player, VanillaServerState.config.permissions.lock, VanillaPermissions.Fallback.EVERYONE)) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+        if (!PlaybackPermissions.canLink(lockContext(displayData, player))) {
+            ServerMessage.DISPLAY_COMMAND_MISSING_PERMISSION.sendTo(player)
+            return
+        }
+
+        displayData.linkedTo = null
+        ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(displayData) }
+        VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(displayData, server), displayData)
+
+        (DisplayManager.getDisplayData(siblingId) as? VanillaDisplayData)?.let { sibling ->
+            sibling.linkedTo = null
+            ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+            VanillaPacketUtil.sendDisplayInfo(DisplayManager.getReceivers(sibling, server), sibling)
+        }
     }
 
     /**

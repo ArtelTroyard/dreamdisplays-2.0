@@ -15,6 +15,7 @@ import com.dreamdisplays.platform.server.commands.tree.FullscreenFlags
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import com.mojang.brigadier.Command
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
@@ -43,12 +44,19 @@ object CommandRegistrar {
             deleteBranch()
             videoBranch()
             nameBranch()
+            loopBranch()
+            powerBranch()
+            audioRangeBranch()
+            linkBranch()
+            unlinkBranch()
+            queueBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
             fullscreenBranch()
             statsBranch()
             reloadBranch()
+            adminBranch()
             toggleBranch("on", "suggestOn", OnCommand())
             toggleBranch("off", "suggestOff", OffCommand())
             helpBranch()
@@ -105,6 +113,13 @@ object CommandRegistrar {
         }
     }
 
+    private fun LiteralArgumentBuilder<CommandSourceStack>.adminBranch() {
+        literal("admin", tip("suggestAdmin")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.deleteOthers) }
+            executesCommand { ctx -> AdminCommand().execute(ctx.source.sender, emptyArray()) }
+        }
+    }
+
     private fun LiteralArgumentBuilder<CommandSourceStack>.videoBranch() {
         literal("video", tip("suggestVideo")) {
             requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
@@ -136,6 +151,118 @@ object CommandRegistrar {
                             arrayOf(target(ctx), StringArgumentType.getString(ctx, "name")),
                         )
                     }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.loopBranch() {
+        literal("loop", tip("suggestLoop")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("on") {
+                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                }
+                literal("off") {
+                    executesCommand { ctx -> LoopCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
+        literal("power", tip("suggestPower")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("on") {
+                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "on")) }
+                }
+                literal("off") {
+                    executesCommand { ctx -> PowerCommand().execute(ctx.source.sender, arrayOf(target(ctx), "off")) }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.audioRangeBranch() {
+        literal("audiorange", tip("suggestAudioRange")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+                literal("auto") {
+                    executesCommand { ctx -> AudioRangeCommand().execute(ctx.source.sender, arrayOf(target(ctx), "auto")) }
+                }
+                argument("blocks", IntegerArgumentType.integer(1)) {
+                    executesCommand { ctx ->
+                        AudioRangeCommand().execute(
+                            ctx.source.sender,
+                            arrayOf(target(ctx), IntegerArgumentType.getInteger(ctx, "blocks").toString()),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.linkBranch() {
+        literal("link", tip("suggestLink")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                argument("other", BareTokenArgumentType) {
+                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    executesCommand { ctx ->
+                        LinkCommand().execute(
+                            ctx.source.sender,
+                            arrayOf(target(ctx), StringArgumentType.getString(ctx, "other")),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.unlinkBranch() {
+        literal("unlink", tip("suggestUnlink")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.lock) }
+            target {
+                executesCommand { ctx -> UnlinkCommand().execute(ctx.source.sender, arrayOf(target(ctx))) }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.queueBranch() {
+        literal("queue", tip("suggestQueue")) {
+            requires { it.sender is Player && it.sender.hasPermission(PaperServer.config.permissions.video) }
+            target {
+                literal("add") {
+                    argument("url_and_lang", StringArgumentType.greedyString()) {
+                        executesCommand { ctx ->
+                            val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
+                            val lang = if (parts.size > 1) parts.last() else ""
+                            QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "add", parts[0], lang))
+                        }
+                    }
+                }
+                literal("remove") {
+                    argument("index", IntegerArgumentType.integer(1)) {
+                        executesCommand { ctx ->
+                            QueueCommand().execute(
+                                ctx.source.sender,
+                                arrayOf(target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString()),
+                            )
+                        }
+                    }
+                }
+                literal("clear") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "clear")) }
+                }
+                literal("skip") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "skip")) }
+                }
+                literal("list") {
+                    executesCommand { ctx -> QueueCommand().execute(ctx.source.sender, arrayOf(target(ctx), "list")) }
                 }
             }
         }

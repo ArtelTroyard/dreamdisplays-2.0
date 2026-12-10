@@ -20,6 +20,7 @@ import com.dreamdisplays.platform.server.managers.DisplayManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
 import com.dreamdisplays.platform.server.utils.ScheduleTimeUtil
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
+import com.mojang.brigadier.arguments.IntegerArgumentType
 import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
@@ -47,12 +48,19 @@ object VanillaCommandTree {
             deleteBranch()
             videoBranch()
             nameBranch()
+            loopBranch()
+            powerBranch()
+            audioRangeBranch()
+            linkBranch()
+            unlinkBranch()
+            queueBranch()
             infoBranch()
             listBranch()
             scheduleBranch()
             fullscreenBranch()
             statsBranch()
             reloadBranch()
+            adminBranch()
             toggleBranch("on", "suggestOn")
             toggleBranch("off", "suggestOff")
             helpBranch()
@@ -108,6 +116,13 @@ object VanillaCommandTree {
         }
     }
 
+    private fun LiteralArgumentBuilder<CommandSourceStack>.adminBranch() {
+        literal("admin", tip("suggestAdmin")) {
+            requires { permitted(it, { p -> p.deleteOthers }, VanillaPermissions.Fallback.OP) }
+            executesCommand { ctx -> VanillaAdminCommand.execute(ctx) }
+        }
+    }
+
     private fun LiteralArgumentBuilder<CommandSourceStack>.videoBranch() {
         literal("video", tip("suggestVideo")) {
             requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
@@ -132,6 +147,113 @@ object VanillaCommandTree {
                     executes { ctx ->
                         VanillaNameCommand.execute(ctx, target(ctx), StringArgumentType.getString(ctx, "name"))
                     }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.loopBranch() {
+        literal("loop", tip("suggestLoop")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), null) }
+                literal("on") {
+                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "on") }
+                }
+                literal("off") {
+                    executesCommand { ctx -> VanillaLoopCommand.execute(ctx, target(ctx), "off") }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.powerBranch() {
+        literal("power", tip("suggestPower")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), null) }
+                literal("on") {
+                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "on") }
+                }
+                literal("off") {
+                    executesCommand { ctx -> VanillaPowerCommand.execute(ctx, target(ctx), "off") }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.audioRangeBranch() {
+        literal("audiorange", tip("suggestAudioRange")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), null) }
+                literal("auto") {
+                    executesCommand { ctx -> VanillaAudioRangeCommand.execute(ctx, target(ctx), "auto") }
+                }
+                argument("blocks", IntegerArgumentType.integer(1)) {
+                    executesCommand { ctx ->
+                        VanillaAudioRangeCommand.execute(
+                            ctx,
+                            target(ctx),
+                            IntegerArgumentType.getInteger(ctx, "blocks").toString(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.linkBranch() {
+        literal("link", tip("suggestLink")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                argument("other", BareTokenArgumentType) {
+                    suggests(suggesting(tips) { ctx, _, typed -> DisplaySuggestions.targets(typed, remote(ctx.source)) })
+                    executesCommand { ctx ->
+                        VanillaLinkCommand.executeLink(ctx, target(ctx), StringArgumentType.getString(ctx, "other"))
+                    }
+                }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.unlinkBranch() {
+        literal("unlink", tip("suggestUnlink")) {
+            requires { permitted(it, { p -> p.lock }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                executesCommand { ctx -> VanillaLinkCommand.executeUnlink(ctx, target(ctx)) }
+            }
+        }
+    }
+
+    private fun LiteralArgumentBuilder<CommandSourceStack>.queueBranch() {
+        literal("queue", tip("suggestQueue")) {
+            requires { permitted(it, { p -> p.video }, VanillaPermissions.Fallback.EVERYONE) }
+            target {
+                literal("add") {
+                    argument("url_and_lang", StringArgumentType.greedyString()) {
+                        executesCommand { ctx ->
+                            val parts = StringArgumentType.getString(ctx, "url_and_lang").trim().split(" ")
+                            val lang = if (parts.size > 1) parts.last() else ""
+                            VanillaQueueCommand.execute(ctx, target(ctx), "add", parts[0], lang)
+                        }
+                    }
+                }
+                literal("remove") {
+                    argument("index", IntegerArgumentType.integer(1)) {
+                        executesCommand { ctx ->
+                            VanillaQueueCommand.execute(ctx, target(ctx), "remove", IntegerArgumentType.getInteger(ctx, "index").toString(), null)
+                        }
+                    }
+                }
+                literal("clear") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "clear", null, null) }
+                }
+                literal("skip") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "skip", null, null) }
+                }
+                literal("list") {
+                    executesCommand { ctx -> VanillaQueueCommand.execute(ctx, target(ctx), "list", null, null) }
                 }
             }
         }

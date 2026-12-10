@@ -27,6 +27,28 @@ interface DisplayExecutor {
     fun setAccess(id: DisplayId, access: DisplayAccess): DisplayInfo? = null
 
     /**
+     * Sets whether [id] replays its video from the start instead of stopping at the end.
+     */
+    fun setLoop(id: DisplayId, loop: Boolean): DisplayInfo? = null
+
+    /**
+     * Turns [id] on or off. While off, every client viewing it blanks its screen and tears down
+     * its own local player; the authoritative timeline (if any) keeps running underneath.
+     */
+    fun setPowered(id: DisplayId, powered: Boolean): DisplayInfo? = null
+
+    /**
+     * Sets the max distance in blocks [id]'s audio can be heard at, or `null` to use each
+     * viewer's own default.
+     */
+    fun setAudioRange(id: DisplayId, range: Int?): DisplayInfo? = null
+
+    /**
+     * Appends [url] / [lang] to [id]'s Queue instead of setting it as the video playing now.
+     */
+    fun queueAdd(id: DisplayId, url: String, lang: String? = null): DisplayInfo? = null
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId): Boolean = false

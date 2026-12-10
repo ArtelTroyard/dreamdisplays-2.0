@@ -52,6 +52,38 @@ object PlaybackPermissions {
         (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
 
     /**
+     * Toggle whether the display replays from the start instead of stopping at the end.
+     * Impossible in watch party (party-governed) / broadcast (always loops by design).
+     */
+    fun canToggleLoop(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
+     * Change the max distance this display's audio can be heard at. Owner / admin only, same
+     * as [canToggleLoop] -- this changes what everyone nearby hears, not just the caller's own
+     * viewing experience.
+     */
+    fun canChangeAudioRange(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
+     * Turn the display itself on / off (blank screen, playback stops for everyone looking at it).
+     * Owner / admin only, same as [canToggleLoop] -- and, like locking, forbidden while a watch
+     * party or broadcast session is live: those already have their own host-driven notion of
+     * when the display is "on".
+     */
+    fun canTogglePower(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
+     * Link or unlink a display as part of a Sync Group. Owner / admin only, same as
+     * [canToggleLock] -- and, like locking, forbidden while a watch party or broadcast forces the
+     * display's own mode, since those already have their own notion of togetherness.
+     */
+    fun canLink(c: PlaybackContext): Boolean =
+        (c.isOwner || c.isAdmin) && c.mode != WATCH_PARTY && c.mode != BROADCAST
+
+    /**
      * Change the (personal) video quality. broadcast is hard-capped and cannot be changed.
      */
     fun canChangeQuality(c: PlaybackContext): Boolean =

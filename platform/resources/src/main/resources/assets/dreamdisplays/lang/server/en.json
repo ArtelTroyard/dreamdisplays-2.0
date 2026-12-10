@@ -23,6 +23,27 @@
   "settedName": "&7D |&f Display name has been set!",
   "currentName": "&7D |&f This display's name: %s",
   "noNameSet": "&7D |&f This display has no name set",
+  "settedLoop": "&7D |&f Display loop has been set!",
+  "currentLoop": "&7D |&f This display's loop setting: %s",
+  "settedPowered": "&7D |&f Display power has been set!",
+  "currentPowered": "&7D |&f This display's power setting: %s",
+  "settedAudioRange": "&7D |&f Display audio range has been set!",
+  "currentAudioRange": "&7D |&f This display's audio range: %s",
+  "settedLink": "&7D |&f The two displays are now linked -- playing, pausing, seeking or changing the video on one applies to both!",
+  "settedUnlink": "&7D |&f The display has been unlinked from its Sync Group partner!",
+  "displayAlreadyLinked": "&7D |&f One of those displays is already linked to something else! Unlink it first",
+  "displayNotAdjacent": "&7D |&f Displays can only be linked when they sit right next to each other!",
+  "displayNotLinked": "&7D |&f This display isn't linked to anything!",
+  "displayLinkLimit": "&7D |&f You've reached your limit on linked displays!",
+  "settedQueueAdd": "&7D |&f Added to the queue! It's now %s video(s) deep",
+  "settedQueueRemove": "&7D |&f Removed that video from the queue!",
+  "settedQueueClear": "&7D |&f Queue cleared!",
+  "settedQueueSkip": "&7D |&f Skipped to the next queued video!",
+  "displayQueueEmpty": "&7D |&f This display's queue is empty!",
+  "displayQueueFull": "&7D |&f This display's queue is full!",
+  "displayQueueIndex": "&7D |&f That's not a valid queue position!",
+  "displayQueueHeader": "&7D |&f --- Queue for this display ---",
+  "displayQueueEntry": "&7D |&f %s. %s",
   "invalidName": "&7D |&f Invalid name! Use up to 32 letters, digits, - or _, with no spaces",
   "nameTaken": "&7D |&f That name is already used by another display!",
   "scheduleSet": "&7D |&f It's {0} now. Display {1} will {2} at {3} ({4})",
@@ -44,7 +65,7 @@
   "displayDeleted": "&7D |&f Display has been deleted!",
   "displayReported": "&7D |&f Display has been reported!",
   "reportNotConfigured": "&7D |&f Report system is disabled on this server!",
-  "outdatedClient": "&7D |&f Your Dream Displays mod is too old for this server. Please update it to use displays!",
+  "outdatedClient": "&7D |&f Your Dream Displays 2.0 mod is too old for this server. Please update it to use displays!",
   "newVersion": {
     "text": "",
     "extra": [
@@ -53,7 +74,7 @@
         "color": "#9D9D97"
       },
       {
-        "text": "New version %s of Dream Displays is available! Please ",
+        "text": "New version %s of Dream Displays 2.0 is available! Please ",
         "color": "#FFFFFF"
       },
       {
@@ -75,9 +96,9 @@
       }
     ]
   },
-  "newPluginVersion": "&7D |&f New version of Dream Displays plugin (%s) is available! Please update the server plugin!",
-  "configReloaded": "&7D | &fDream Displays has been reloaded!",
-  "configReloadFailed": "&7D |&f Failed to reload Dream Displays. Please check the console for errors",
+  "newPluginVersion": "&7D |&f New version of Dream Displays 2.0 plugin (%s) is available! Please update the server plugin!",
+  "configReloaded": "&7D | &fDream Displays 2.0 has been reloaded!",
+  "configReloadFailed": "&7D |&f Failed to reload Dream Displays 2.0. Please check the console for errors",
   "configReloadSummary": "&7D |&f Reloaded: config, language messages, command permissions",
   "noDisplaysFound": "&7D |&f No displays found",
   "displayListHeader": "&7D |&f Displays:",
@@ -101,7 +122,7 @@
         "color": "#FFFFFF"
       },
       {
-        "text": "Download Dream Displays",
+        "text": "Download Dream Displays 2.0",
         "color": "#5555FF",
         "underlined": true,
         "clickEvent": {
@@ -110,7 +131,7 @@
         },
         "hoverEvent": {
           "action": "show_text",
-          "value": "Click to download Dream Displays"
+          "value": "Click to download Dream Displays 2.0"
         }
       },
       {
@@ -131,7 +152,7 @@
         "color": "#FFFFFF"
       },
       {
-        "text": "Download Dream Displays",
+        "text": "Download Dream Displays 2.0",
         "color": "#5555FF",
         "underlined": true,
         "clickEvent": {
@@ -140,7 +161,7 @@
         },
         "hoverEvent": {
           "action": "show_text",
-          "value": "Click to download Dream Displays"
+          "value": "Click to download Dream Displays 2.0"
         }
       },
       {
@@ -173,6 +194,14 @@
   "displayHelpOn": "– /display on [player]: enable displays for yourself or a target player",
   "displayHelpOff": "– /display off [player]: disable displays for yourself or a target player",
   "displayHelpFullscreen": "– /display fullscreen start <id|url> [flags]: force a fullscreen broadcast to players",
+  "displayHelpSchedule": "– /display schedule this|<id> <action> <time>: schedule a play/pause/stop for later",
+  "displayHelpLoop": "– /display loop this|<id> [on|off]: toggle whether a display replays from the start",
+  "displayHelpPower": "– /display power this|<id> [on|off]: turn a display itself on or off",
+  "displayHelpAdmin": "– /display admin: open the server-wide Admin screen (operators only)",
+  "displayHelpAudioRange": "– /display audiorange this|<id> [blocks|auto]: set the max distance a display can be heard at",
+  "displayHelpLink": "– /display link this|<id> <other>: link two adjacent displays into a Sync Group",
+  "displayHelpUnlink": "– /display unlink this|<id>: unlink a display from its Sync Group",
+  "displayHelpQueue": "– /display queue this|<id> <add|remove|clear|skip|list> [...]: manage a display's video queue",
   "displayHelpHelp": "– /display help: show this help",
   "displayInfoHeader": "&7D |&f Display info:",
   "displayInfoOwnerLine": "&7D |&7 owner=&f{0} &8| &7uuid=&f{1}",
@@ -195,7 +224,7 @@
   "fullscreenNoDisplay": "&7D |&f No display found and no world is loaded to host a URL broadcast",
   "fullscreenPlayerOnly": "&7D |&f \"this\" and \"@s\" only work when a player runs the command",
   "fullscreenNetworkNoPlayers": "&7D |&f A network broadcast needs at least one player online on this server",
-  "fullscreenNetworkNoProxy": "&7D |&f This backend is not connected to a Dream Displays proxy, check [proxy] in config.toml.",
+  "fullscreenNetworkNoProxy": "&7D |&f This backend is not connected to a Dream Displays 2.0 proxy, check [proxy] in config.toml.",
   "fullscreenNetworkNotYetSupported": "&7D |&f Network-wide fullscreen (server <name>/<global>) is not wired up.",
   "fullscreenNetworkUrlOnly": "&7D |&f Network-wide fullscreen only supports a video URL, not an existing display id",
   "fullscreenNetworkRadiusUnsupported": "&7D |&f radius is not supported with server — it applies only to this server, so start it locally there instead",
@@ -212,12 +241,19 @@
   "suggestDelete": "Remove a display",
   "suggestVideo": "Play a link on a display",
   "suggestName": "Name a display, or clear its name",
+  "suggestLoop": "Turn a display's replay-on-end on or off",
+  "suggestPower": "Turn a display itself on or off",
+  "suggestAudioRange": "Set the max distance in blocks a display can be heard at",
+  "suggestLink": "Link two adjacent displays into a Sync Group",
+  "suggestUnlink": "Unlink a display from its Sync Group",
+  "suggestQueue": "Queue up more videos to play after the current one",
   "suggestInfo": "Show what a display is playing",
   "suggestList": "List every display",
   "suggestSchedule": "Start or pause a display at a set time",
   "suggestFullscreen": "Broadcast a video over players' whole screen",
   "suggestStats": "Show server-wide display numbers",
   "suggestReload": "Reload the configuration",
+  "suggestAdmin": "Open the server-wide Admin screen (operators only)",
   "suggestOn": "Show displays again",
   "suggestOff": "Hide every display",
   "suggestHelp": "Show every command",

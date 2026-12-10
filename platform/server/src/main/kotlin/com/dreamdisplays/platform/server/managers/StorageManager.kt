@@ -8,6 +8,7 @@ import com.dreamdisplays.platform.server.datatypes.display.DisplayData
 import com.dreamdisplays.platform.server.datatypes.display.PaperDisplayData
 import com.dreamdisplays.platform.server.datatypes.display.VanillaDisplayData
 import com.dreamdisplays.core.server.storage.CustomDataCodec
+import com.dreamdisplays.core.server.storage.QueueCodec
 import com.dreamdisplays.platform.server.storage.IsolatedSqliteDataSource
 import com.dreamdisplays.core.server.storage.StorageBackend
 import com.dreamdisplays.platform.server.utils.StoragePackingUtil.DIRECTION_TO_ORDINAL
@@ -118,6 +119,21 @@ class DisplaysTable(prefix: String = "") : Table("${prefix}displays") {
      * instead of every one of them reading as the column default.
      */
     val access = integer("access").nullable()
+
+    /**
+     * Whether the display replays its video from the start instead of stopping at the end.
+     * Defaulted `true` so existing rows (written before this column existed) keep today's behavior.
+     */
+    val loop = bool("loop").default(true)
+
+    /**
+     * Whether the display is turned on. Defaulted `true` so existing rows (written before this
+     * column existed) keep showing their video, exactly like [loop] above.
+     */
+    val powered = bool("powered").default(true)
+    val audioRange = integer("audioRange").nullable()
+    val linkedTo = binary("linkedTo", 16).nullable()
+    val queue = text("queue").nullable()
 
     /**
      * Integer representing the playback mode of the display.
@@ -314,6 +330,11 @@ class StorageManager(
                 it[lang] = data.lang
                 it[isLocked] = data.isLocked
                 it[access] = data.access.wire
+                it[loop] = data.loop
+                it[powered] = data.powered
+                it[audioRange] = data.audioRange
+                it[linkedTo] = data.linkedTo?.toBytes()
+                it[queue] = QueueCodec.encode(data.queue)
                 it[mode] = data.mode.wire
                 it[name] = data.name
                 it[scheduledStart] = data.scheduledStart?.toEpochMilliseconds()
@@ -337,6 +358,11 @@ class StorageManager(
         // Rows predating the access column carry only the old boolean; map it onto a level.
         access = row[table.access]?.let(DisplayAccess::fromWire)
             ?: DisplayAccess.fromLegacyLocked(row[table.isLocked])
+        loop = row[table.loop]
+        powered = row[table.powered]
+        audioRange = row[table.audioRange]
+        linkedTo = row[table.linkedTo]?.toUUID()
+        queue.addAll(QueueCodec.decode(row[table.queue]))
         name = row[table.name]
         scheduledStart = row[table.scheduledStart]?.let(Instant::fromEpochMilliseconds)
         scheduledAction = row[table.scheduledAction]?.let(PlaybackAction::fromWire)

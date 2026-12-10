@@ -2,6 +2,7 @@ package com.dreamdisplays.platform.server.playback
 
 import com.dreamdisplays.api.playback.model.PlaybackAction
 import com.dreamdisplays.api.playback.model.PlaybackMode
+import com.dreamdisplays.api.playback.model.QueueEntry
 import com.dreamdisplays.shared.playback.PlaybackPermissions
 import com.dreamdisplays.api.playback.model.Timeline
 import com.dreamdisplays.core.protocol.common.toSync
@@ -77,7 +78,8 @@ object TimelineManager {
         if (action != PlaybackAction.PLAY && action != PlaybackAction.PAUSE) return false
         val now = transport.nowMs()
         startHolds.remove(display.id)
-        val current = ensureTimeline(display) ?: Timeline.start(now, durationMs = durationMsOf(display), loop = true)
+        val current = ensureTimeline(display)
+            ?: Timeline.start(now, durationMs = durationMsOf(display), loop = effectiveLoop(display))
         val updated = current.withPaused(action == PlaybackAction.PAUSE, now)
         timelines[display.id] = updated
         broadcast(display, updated)
@@ -102,7 +104,10 @@ object TimelineManager {
         val durationMs = durationMsOf(display)
         val timeline = when (display.mode) {
             PlaybackMode.SYNCED, PlaybackMode.BROADCAST ->
-                Timeline(positionMs.coerceAtLeast(0), now, paused = false, durationMs = durationMs, loop = true)
+                Timeline(
+                    positionMs.coerceAtLeast(0), now, paused = false,
+                    durationMs = durationMs, loop = effectiveLoop(display)
+                )
 
             else -> null
         }
@@ -119,7 +124,7 @@ object TimelineManager {
         if (display.mode != PlaybackMode.SYNCED && display.mode != PlaybackMode.BROADCAST) return
         display.duration = null // Fresh video
         val now = transport.nowMs()
-        val fresh = Timeline.start(now, paused = true, loop = true)
+        val fresh = Timeline.start(now, paused = true, loop = effectiveLoop(display))
         timelines[display.id] = fresh
         startHolds[display.id] = now + START_HOLD_MS
         broadcast(display, fresh)
@@ -139,8 +144,20 @@ object TimelineManager {
 
         display.duration = durationMs * 1_000_000L
         val current = timelines[display.id] ?: return
-        timelines[display.id] = current.copy(durationMs = durationMs, loop = true)
+        timelines[display.id] = current.copy(durationMs = durationMs, loop = effectiveLoop(display))
         broadcast(display, timelines.getValue(display.id))
+    }
+
+    /**
+     * Applies a [DisplayData.loop] change to an already-running `SYNCED` / `BROADCAST` timeline
+     * and broadcasts it, so flipping the switch takes effect immediately instead of waiting for
+     * the next mode or video change. No-op for displays with no active server timeline.
+     */
+    fun onLoopChanged(display: DisplayData) {
+        val current = timelines[display.id] ?: return
+        val updated = current.copy(loop = effectiveLoop(display))
+        timelines[display.id] = updated
+        broadcast(display, updated)
     }
 
     /**
@@ -161,11 +178,67 @@ object TimelineManager {
         if (timelines.isEmpty()) return
         val now = transport.nowMs()
         releaseStartHolds(now)
+        // A linked sibling is advanced inside the same skipQueue() call (see its doc), so once a
+        // pair has been handled this tick, skip it if the loop reaches its other half too -- its
+        // timeline was just reset to paused/no-duration anyway, but a stale-looking snapshot from
+        // this same tick's iteration could otherwise still read as "finished" and double-advance it.
+        val advanced = mutableSetOf<UUID>()
         for ((displayId, timeline) in timelines) {
-            if (now - (lastBroadcast[displayId] ?: 0L) < PERIODIC_BROADCAST_MS) continue
+            if (displayId in advanced) continue
             val display = DisplayManager.getDisplayData(displayId) ?: continue
+            if (hasFinished(timeline, now) && display.queue.isNotEmpty()) {
+                skipQueue(display)
+                advanced.add(displayId)
+                display.linkedTo?.let(advanced::add)
+                continue
+            }
+            if (now - (lastBroadcast[displayId] ?: 0L) < PERIODIC_BROADCAST_MS) continue
             broadcast(display, timeline)
         }
+    }
+
+    /**
+     * `true` once a non-looping timeline's video has played past its reported duration. Always
+     * `false` while [Timeline.loop] is set (the video just wraps and never "finishes") or before a
+     * duration has been reported, so Queue advancement only ever engages for a display whose
+     * [DisplayData.loop] is off -- see [DisplayData.queue]'s own doc for why that pairing is
+     * intentional.
+     */
+    private fun hasFinished(timeline: Timeline, now: Long): Boolean =
+        !timeline.paused && !timeline.loop && timeline.durationMs > 0 && timeline.positionAt(now) >= timeline.durationMs
+
+    /**
+     * Pops the next queued video onto [display] and applies it exactly like a player changing the
+     * video by hand would ([onVideoChanged]): fresh duration, a short start hold, rebroadcast.
+     * `false` (no-op) when the queue is already empty. Works for every base mode, not just
+     * `SYNCED`/`BROADCAST` -- a `LOCAL` display has no server timeline to reset, but still gets its
+     * new url pushed to nearby viewers.
+     *
+     * A linked Sync Group sibling, if any, gets the exact same entry applied too -- not whatever
+     * its own queue's front entry happens to be -- and its front entry is popped right along with
+     * it, so the two queues stay the same length and never drift into playing different videos.
+     * [QueueCommand]/`VanillaQueueCommand` mirror every `add`/`remove`/`clear` onto a sibling for
+     * the same reason: this only keeps two already-identical queues in lockstep, it doesn't
+     * reconcile ones that were never kept in sync in the first place.
+     */
+    fun skipQueue(display: DisplayData): Boolean {
+        val next = display.queue.removeFirstOrNull() ?: return false
+        applyQueuedVideo(display, next)
+        display.linkedTo
+            ?.let { DisplayManager.getDisplayData(it) }
+            ?.let { sibling ->
+                sibling.queue.removeFirstOrNull()
+                applyQueuedVideo(sibling, next)
+            }
+        return true
+    }
+
+    private fun applyQueuedVideo(display: DisplayData, entry: QueueEntry) {
+        display.url = entry.url
+        display.lang = entry.lang
+        transport.saveDisplay(display)
+        transport.nearbyPlayerIds(display).forEach { transport.sendDisplayInfo(it, display, false) }
+        onVideoChanged(display)
     }
 
     private fun releaseStartHolds(now: Long) {
@@ -188,6 +261,13 @@ object TimelineManager {
 
     private fun durationMsOf(display: DisplayData): Long = display.duration?.let { it / 1_000_000L } ?: 0L
 
+    /**
+     * Whether [display]'s server timeline should wrap at the end instead of stopping.
+     * `BROADCAST` always loops by design, regardless of [DisplayData.loop].
+     */
+    private fun effectiveLoop(display: DisplayData): Boolean =
+        display.mode == PlaybackMode.BROADCAST || display.loop
+
     private fun ensureTimeline(display: DisplayData): Timeline? {
         if (WatchPartyManager.hasSession(display.id)) return null
         val durationMs = durationMsOf(display)
@@ -197,7 +277,7 @@ object TimelineManager {
                     Timeline.start(
                         transport.nowMs(),
                         durationMs = durationMs,
-                        loop = true
+                        loop = effectiveLoop(display)
                     )
                 }
 

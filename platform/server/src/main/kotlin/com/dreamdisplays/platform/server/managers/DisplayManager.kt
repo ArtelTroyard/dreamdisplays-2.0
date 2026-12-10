@@ -153,6 +153,15 @@ object DisplayManager {
     }
 
     /**
+     * `true` when [a] and [b] are in the same world and sit immediately next
+     * to each other (see [DisplayBox.isAdjacentTo]). This is what Sync
+     * Groups require of a link.
+     */
+    @PaperOnly
+    fun areAdjacent(a: PaperDisplayData, b: PaperDisplayData): Boolean =
+        a.pos1.world == b.pos1.world && a.displayBox.isAdjacentTo(b.displayBox)
+
+    /**
      * Registers a new display, persists it, and broadcasts an update to
      * nearby players.
      */
@@ -200,7 +209,7 @@ object DisplayManager {
             players,
             display.id, display.ownerId, display.box.min, display.width, display.height,
             display.url, display.lang, display.facing, display.isSync, display.isLocked,
-            display.access, display.mode, display.qualityCap, display.rotation,
+            display.access, display.loop, display.audioRange ?: -1, display.mode, display.qualityCap, display.rotation,
             virtual = display.virtual, forced = forced,
             scheduledStartEpochMillis = display.scheduledStart?.toEpochMilliseconds() ?: 0,
             scheduledAction = display.scheduledAction?.wire ?: -1,
@@ -208,6 +217,7 @@ object DisplayManager {
             isRegionMember = { WorldGuardRegions.isRegionMember(it, display.pos1) },
             depth = display.depth, conforming = display.conforming,
             customData = display.customData.toMap(),
+            powered = display.powered,
         )
     }
 
@@ -301,6 +311,13 @@ object DisplayManager {
      */
     @PaperOnly
     fun delete(displayData: PaperDisplayData) {
+        displayData.linkedTo?.let { siblingId ->
+            (displays[siblingId] as? PaperDisplayData)?.let { sibling ->
+                sibling.linkedTo = null
+                runAsync { getInstance().storage.saveDisplay(sibling) }
+                broadcastUpdate(sibling)
+            }
+        }
         runAsync { getInstance().storage.deleteDisplay(displayData) }
         broadcastDelete(displayData)
         TimelineManager.remove(displayData.id)
@@ -428,6 +445,14 @@ object DisplayManager {
     }
 
     /**
+     * `true` when [a] and [b] are in the same dimension and sit immediately
+     * next to each other (see [DisplayBox.isAdjacentTo]). This is what Sync
+     * Groups require of a link.
+     */
+    fun areAdjacent(a: VanillaDisplayData, b: VanillaDisplayData): Boolean =
+        a.worldKey == b.worldKey && a.displayBox.isAdjacentTo(b.displayBox)
+
+    /**
      * Registers a new display. Caller is responsible for broadcasting.
      */
     fun register(data: VanillaDisplayData) {
@@ -488,6 +513,15 @@ object DisplayManager {
      * The JDBC delete runs off-thread on [ServerCoroutines.io].
      */
     fun delete(data: VanillaDisplayData) {
+        data.linkedTo?.let { siblingId ->
+            (displays[siblingId] as? VanillaDisplayData)?.let { sibling ->
+                sibling.linkedTo = null
+                ServerCoroutines.io.launch { VanillaServerState.storage?.saveDisplay(sibling) }
+                VanillaServerState.server?.let { server ->
+                    VanillaPacketUtil.sendDisplayInfo(getReceivers(sibling, server), sibling)
+                }
+            }
+        }
         val receivers = VanillaServerState.server?.let { getReceivers(data, it) }.orEmpty()
         displays.remove(data.id)
         TimelineManager.remove(data.id)
