@@ -1,16 +1,29 @@
-# Dream Displays 2.0
+<div align="center">
+  <a href="https://github.com/ArtelTroyard/dreamdisplays-2.0"><img src="https://i.imgur.com/ThJxXlh.jpeg" height="600" alt="2.0 Fork Repository"></a>
+</div>
+<div align="center">
+  <img src="https://img.shields.io/badge/Minecraft-26.3+-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
+  <img src="https://img.shields.io/badge/Release-v2.0.0--rework-00b894?style=for-the-badge" alt="Work in progress">
+  <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20%7C%0984e3?style=for-the-badge"%20alt="Platforms">
+  <img src="https://img.shields.io/badge/-Fabric%20%7C%20NeoForge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge"%20alt="Platforms">
+</div>
+<div align="center">
+<a href="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20%7C%0984e3?style=for-the-badge"%20alt="Platforms">  
+<a href="https://www.curseforge.com/minecraft/mc-mods/dream-display-2-0/preview"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
+<a href="https://github.com/ArtelTroyard/dreamdisplays-2.0/tree/feature/dreamdisplays-2.0"><img src="https://i.imgur.com/fd254hJ.png" height="48" alt="GitHub"></a>
+<a href="https://ko-fi.com/arnodoelinger"><img src="https://i.imgur.com/L3Zx1Wu.png" height="48" alt="Ko-Fi"></a>
+</div>
 
+# Dream Displays 2.0
 > **Work in progress.** This is an active rework, not a finished release — expect rough edges, and
 > note that no build of it has been verified yet (see [Build status](#build-status)).
 
-Every 2.0 feature below is wired for **all four targets the original mod supports** — Fabric,
-NeoForge, Forge, and the Paper server plugin. The 2.0 additions are not Fabric-only: all eight new
-client-to-server packets are dispatched on each of the four, through the same permission checks.
+Eight new client-to-server packets are dispatched on each of the four, through the same permission checks.
 
 | | |
 |---|---|
 | **Client loaders** | Fabric, NeoForge, Forge |
-| **Server** | Paper plugin, or the mod's own server side on Fabric / NeoForge / Forge |
+| **Server** | Paper plugin, or the mod's own server-side on Fabric / NeoForge / Forge |
 | **Minecraft version built by default** | `26.3` |
 | **Java for that build** | `25` |
 | **Other selectable versions** | `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `1.21.11`, `26.1.2`, `26.2`, `26.4` |
@@ -90,7 +103,7 @@ A tabbed per-display settings menu (**Playback**, **Access & sync**, **Advanced*
 box that filters settings rows as you type, instant world updates as you change a setting, and
 hover tooltips on every row explaining what it does.
 
-![Settings Menu](docs/images/settings-menu.png)
+# Settings Menu
 
 ### Media queue & playback controls
 - **Up Next queue** — queue videos to play after the current one, per display.
@@ -124,7 +137,7 @@ playback mode, Sync Group link status, and URL — with per-row controls to powe
 loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
 stand next to the display.
 
-![Admin Panel](docs/images/admin-panel.png)
+# Admin Panel
 
 ## Commands
 
