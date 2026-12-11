@@ -138,6 +138,12 @@ message DisplayInfo {
   optional bool conforming = 24;
   // WARNING: a default value decoded when value is missing
   map<string, bytes> customData = 25;
+  // WARNING: a default value decoded when value is missing
+  optional bool loop = 26;
+  // WARNING: a default value decoded when value is missing
+  optional int32 audioRange = 27;
+  // WARNING: a default value decoded when value is missing
+  optional bool powered = 28;
 }
 
 // serial name 'com.dreamdisplays.core.protocol.common.packets.DisplayDelete'
@@ -354,9 +360,107 @@ message RemotePlaybackToggle {
   optional bool paused = 2;
 }
 
+// serial name 'com.dreamdisplays.core.protocol.common.packets.SetLoop'
+message SetLoop {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool loop = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.SetAudioRange'
+message SetAudioRange {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional int32 range = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.QueueAdd'
+message QueueAdd {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional string url = 2;
+  // WARNING: a default value decoded when value is missing
+  optional string lang = 3;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.SetPowered'
+message SetPowered {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool powered = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminDisplayList'
+message AdminDisplayList {
+  // WARNING: a default value decoded when value is missing
+  repeated AdminDisplaySummary displays = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetPowered'
+message AdminSetPowered {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool powered = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetLoop'
+message AdminSetLoop {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional bool loop = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminDeleteDisplay'
+message AdminDeleteDisplay {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminSetAllPowered'
+message AdminSetAllPowered {
+  // WARNING: a default value decoded when value is missing
+  optional bool powered = 1;
+}
+
 message Uuid {
   // WARNING: a default value decoded when value is missing
   optional fixed64 msb = 1;
   // WARNING: a default value decoded when value is missing
   optional fixed64 lsb = 2;
+}
+
+// serial name 'com.dreamdisplays.core.protocol.common.packets.AdminDisplaySummary'
+message AdminDisplaySummary {
+  // WARNING: a default value decoded when value is missing
+  optional Uuid id = 1;
+  // WARNING: a default value decoded when value is missing
+  optional Uuid ownerId = 2;
+  // WARNING: a default value decoded when value is missing
+  optional string ownerName = 3;
+  // WARNING: a default value decoded when value is missing
+  optional string world = 4;
+  // WARNING: a default value decoded when value is missing
+  optional int32 x = 5;
+  // WARNING: a default value decoded when value is missing
+  optional int32 y = 6;
+  // WARNING: a default value decoded when value is missing
+  optional int32 z = 7;
+  // WARNING: a default value decoded when value is missing
+  optional string url = 8;
+  // WARNING: a default value decoded when value is missing
+  optional bool powered = 9;
+  // WARNING: a default value decoded when value is missing
+  optional bool loop = 10;
+  // WARNING: a default value decoded when value is missing
+  optional bool locked = 11;
+  // WARNING: a default value decoded when value is missing
+  optional bool linked = 12;
+  // WARNING: a default value decoded when value is missing
+  optional string modeLabel = 13;
 }

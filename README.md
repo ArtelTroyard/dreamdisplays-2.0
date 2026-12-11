@@ -13,8 +13,9 @@
 </div>
 
 # Dream Displays 2.0
-> **Work in progress.** This is an active rework, not a finished release — expect rough edges, and
-> note that no build of it has been verified yet (see [Build status](#build-status)).
+> **Server-verified, client testing pending.** Every target builds and the Fabric / NeoForge 26.3
+> servers boot cleanly with it, but it hasn't been played on a real client yet (see
+> [Build status](#build-status)).
 
 The 2.0 additions are not Fabric-only: all eight new client-to-server packets are dispatched on
 each of the four client/server combinations below, through the same permission checks.
@@ -212,16 +213,21 @@ default.
 
 ## Build status
 
-**No build of this fork has been verified.** The 2.0 work was reviewed statically — code read,
-structural checks, and the command/permission tables above derived from source — but it has not been
-compiled, nor booted on a server or client. Treat it as unverified until it is.
+What has been checked, by this repo's own GitHub Actions workflows:
 
-If you are building it yourself, the order that catches the most for the least effort:
+| Check | Result |
+|---|---|
+| Compile and package, all 9 Minecraft targets (`ci.yml`) | Pass |
+| Native libraries, all 6 platforms | Pass |
+| Fabric 26.3 dedicated server boots to `Done`, no mixin or startup errors (`boot-test.yml`) | Pass |
+| NeoForge 26.3 dedicated server boots to `Done`, no mixin or startup errors | Pass |
+| `/display` command tree registered on both | Pass |
+| Upgrade: a world with a display saved by the original mod (1.10.12) boots on 2.0 and keeps it | Pass |
+| Unit tests and protocol-schema check | Pass |
+| Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |
 
-1. `clean compileJava` (an incremental error count is misleading — javac short-circuits per file)
-2. Boot a dedicated server to `Done`, grepping the log for `FAILED during APPLY` / `was not applied`
-3. Validate client mixins against the merged jar — a server boot never loads them
-4. Open the per-display menu and the `/display admin` screen on a real client
+A server boot never loads client code, so the last row is the one still open. Before relying on it,
+join with the 2.0 client and open a display's menu and the `/display admin` screen.
 
 ### Notes for the 26.3 default
 
