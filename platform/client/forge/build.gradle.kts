@@ -31,6 +31,13 @@ val scVersions = gradle.extensions.getByType<StonecutterVersions>()
 val activeStonecutterVersion = scVersions.active
 fun scVersion(name: String): String = scVersions.get(name)
 
+/**
+ * The value `pack.mcmeta` carried for every Minecraft version before its resource pack format was
+ * declared per version in `versions.json`. Used only for versions that still have no declared
+ * format, so those builds keep their previous behaviour rather than getting an invented number.
+ */
+val FALLBACK_RESOURCE_PACK_FORMAT = "15"
+
 fun mainSourceSetOf(path: String): SourceSet =
     project(path).extensions.getByType(SourceSetContainer::class.java).getByName("main")
 
@@ -266,9 +273,31 @@ tasks.processResources {
     val projectVersion = project.version.toString()
     val forgeLoaderRange = scVersion("forge.loader.range")
     val minecraftRange = scVersion("forge.minecraft.range")
+
+    // Resource pack format for the Minecraft version being built. Declared per version in
+    // versions.json, because a single hardcoded value cannot be right for a tree that builds
+    // anything from 1.18.2 to 26.4 -- it used to say 15 (a 1.20.x number) for all of them.
+    //
+    // FALLBACK_RESOURCE_PACK_FORMAT is that old value, kept deliberately: 1.21.11 and 26.4 have no
+    // "resource.pack.format" entry because their correct number could not be confirmed from a
+    // primary source, and inventing one is worse than the status quo. Those two therefore behave
+    // exactly as they did before this was templated, and log a warning saying so. Fill them in
+    // (and drop the fallback) once the real values are known -- a built jar's pack.mcmeta or the
+    // version's own pack metadata will tell you.
+    val resourcePackFormat = scVersions.getOrNull("resource.pack.format") ?: run {
+        logger.warn(
+            "Dream Displays: no resource.pack.format declared for Minecraft {} -- falling back to {}. " +
+                "This value is probably wrong for this version; add the real one to versions.json.",
+            scVersion("minecraft.version"),
+            FALLBACK_RESOURCE_PACK_FORMAT,
+        )
+        FALLBACK_RESOURCE_PACK_FORMAT
+    }
+
     inputs.property("version", projectVersion)
     inputs.property("forgeLoaderRange", forgeLoaderRange)
     inputs.property("minecraftRange", minecraftRange)
+    inputs.property("resourcePackFormat", resourcePackFormat)
     filesMatching("META-INF/mods.toml") {
         expand(
             mapOf(
@@ -280,6 +309,9 @@ tasks.processResources {
     }
     filesMatching("assets/dreamdisplays/version.txt") {
         expand(mapOf("version" to projectVersion))
+    }
+    filesMatching("pack.mcmeta") {
+        expand(mapOf("resourcePackFormat" to resourcePackFormat))
     }
 }
 

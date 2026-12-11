@@ -11,14 +11,20 @@ client-to-server packets are dispatched on each of the four, through the same pe
 |---|---|
 | **Client loaders** | Fabric, NeoForge, Forge |
 | **Server** | Paper plugin, or the mod's own server side on Fabric / NeoForge / Forge |
-| **Minecraft version built by default** | `1.21.11` |
-| **Other selectable versions** | `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `26.1.2`, `26.2`, `26.3`, `26.4` |
-| **Java** | `21` for `1.21.11`; `25` for the `26.x` targets |
+| **Minecraft version built by default** | `26.3` |
+| **Java for that build** | `25` |
+| **Other selectable versions** | `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `1.21.11`, `26.1.2`, `26.2`, `26.4` |
+| **Java for those** | `17` up to `1.20.1`, `21` for the `1.21.x` targets, `25` for `26.x` |
 | **Fabric requirements** | Fabric Loader `>= 0.19` + Fabric API |
 
-The project builds one Minecraft version at a time via [Stonecutter](https://github.com/kikugie/stonecutter) —
-`versions/active.txt` selects it, and each entry in `versions.json` pins that version's loader,
-API and toolchain versions. The table above comes from those two files plus `fabric.mod.json`.
+The project builds one Minecraft version at a time via [Stonecutter](https://github.com/kikugie/stonecutter).
+`versions.json`'s `active` field sets the default, and each entry in that file pins the loader, API
+and toolchain versions for its Minecraft version. `versions/active.txt` selects a version locally
+and is not tracked, so changing it affects only your own checkout.
+
+The default is **26.3** because that is the version this fork is aimed at. Every other version in
+the list is still selectable and still carries its version guards, but 26.3 is the one the defaults
+are tuned for.
 
 ## Attribution & ownership
 
@@ -197,21 +203,34 @@ If you are building it yourself, the order that catches the most for the least e
 3. Validate client mixins against the merged jar — a server boot never loads them
 4. Open the per-display menu and the `/display admin` screen on a real client
 
-### Targeting 26.3 or later
+### Notes for the 26.3 default
 
-The code itself looks ready: the 2.0 additions touch none of the APIs that moved at 26.2 or 26.3,
-because the new UI draws through the existing `compat/` layer rather than Blaze3D or renderpearl
-directly. Two build-configuration items are known to need attention first:
+The 2.0 code touches none of the APIs that moved at 26.2 or 26.3, because the new UI draws through
+the existing `compat/` layer rather than Blaze3D or renderpearl directly. Two build-configuration
+items are worth knowing about:
 
-- **`pack_format` is stale.** `platform/client/forge/src/main/resources/pack.mcmeta` declares `15`,
-  which is a 1.20.x number. It is static, so it cannot be correct for more than one of the nine
-  selectable versions — 26.3 wants resource format `97`. Fixing it properly means templating it
-  per-version the way `META-INF/mods.toml` already is.
 - **LWJGL is pinned for the transformer, from 26.3 up.** Minecraft ships LWJGL 3.4.3 there, whose
   Java-27 multi-release classes the Architectury transformer's bundled ASM cannot read. The Forge
-  and NeoForge builds now force build-time resolution to 3.4.1; runtime still uses the game's own
-  copy. If `transformProduction*` still fails with `Unsupported class file major version`, the
-  Loom version in `versions.json` is the next thing to raise.
+  and NeoForge builds force build-time resolution to 3.4.1; runtime still uses the game's own copy.
+  If `transformProduction*` still fails with `Unsupported class file major version`, the Loom
+  version in `versions.json` is the next thing to raise.
+- **Resource pack format is declared per version.** `pack.mcmeta` is templated from
+  `resource.pack.format` in `versions.json` rather than carrying one hardcoded number for every
+  target. `1.21.11` and `26.4` have no entry, because their correct value could not be confirmed
+  from a primary source; those two fall back to the previous hardcoded `15` and log a build warning
+  saying so. Everything else, 26.3 included, uses its real value.
+
+| Version | Resource pack format |
+|---|---|
+| `1.18.2` | 8 |
+| `1.19.4` | 13 |
+| `1.20.1` | 15 |
+| `1.21.1` | 34 |
+| `1.21.11` | unconfirmed — falls back to 15 |
+| `26.1.2` | 84 |
+| `26.2` | 88 |
+| `26.3` | 97 |
+| `26.4` | unconfirmed — falls back to 15 |
 
 ## License
 
