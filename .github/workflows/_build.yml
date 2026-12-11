@@ -113,13 +113,19 @@ jobs:
                   "native_library": "libdreamdisplays_native.so",
                   "lav_library": "libdreamdisplays_lav.so",
               },
-              {
-                  "platform": "macos-x64",
-                  "runner": "macos-26-intel",
-                  "target": "x86_64-apple-darwin",
-                  "native_library": "libdreamdisplays_native.dylib",
-                  "lav_library": "libdreamdisplays_lav.dylib",
-              },
+              # macos-x64 (Intel Macs) is paused: Homebrew dropped Intel macOS support in September
+              # 2026 and no longer ships bottles for it, so `brew install ffmpeg` on the Intel runner
+              # now compiles FFmpeg and ~18 dependencies from source and runs past the job timeout.
+              # Intel Mac clients still play video through the bundled-FFmpeg process path
+              # (NativeMedia probes for the native library and falls back without it); they lose
+              # the native fast path only. Restore this entry once an Intel FFmpeg source exists.
+              # {
+              #     "platform": "macos-x64",
+              #     "runner": "macos-26-intel",
+              #     "target": "x86_64-apple-darwin",
+              #     "native_library": "libdreamdisplays_native.dylib",
+              #     "lav_library": "libdreamdisplays_lav.dylib",
+              # },
               {
                   "platform": "macos-aarch64",
                   "runner": "macos-26",
