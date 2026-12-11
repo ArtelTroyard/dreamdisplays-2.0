@@ -39,6 +39,9 @@ The default is **26.3** because that is the version this fork is aimed at. Every
 the list is still selectable and still carries its version guards, but 26.3 is the one the defaults
 are tuned for.
 
+For setup, everyday use and server administration, see the
+**[wiki](https://github.com/ArtelTroyard/dreamdisplays-2.0/wiki)**.
+
 ## Attribution & ownership
 
 **Dream Displays** — the mod itself, its concept, its base architecture, its branding, and its
@@ -87,8 +90,8 @@ At a glance, against the original mod:
 
 | Area | Original Dream Displays | This 2.0 rework |
 |---|---|---|
-| Settings menu | Single flat list of rows | Tabbed (Playback / Access & sync / Advanced), with a live search box and hover tooltips |
-| Playback | One video at a time, set-and-replace | Per-display "Up Next" queue, with a play-now-or-queue picker |
+| Settings menu | Quality, brightness, 3D audio, playback mode, access | Adds Loop, Powered and Audio range rows, plus a live search box that filters the rows as you type |
+| Playback | One video at a time, set-and-replace | Per-display video queue: a "+" on any search result queues it, or use `/display queue` |
 | Looping | No loop control | Loop toggle, off by default, auto-locked during live streams |
 | Multi-screen setups | Each display is standalone | Sync Groups link adjacent displays so playback mirrors across them |
 | Server administration | Must stand at a display to manage it | Server-wide Admin screen (`/display admin`) to view/power/loop/delete any display remotely |
@@ -99,9 +102,9 @@ At a glance, against the original mod:
 The sections below go into each of these in more detail.
 
 ### Redesigned settings UI
-A tabbed per-display settings menu (**Playback**, **Access & sync**, **Advanced**), a live search
-box that filters settings rows as you type, instant world updates as you change a setting, and
-hover tooltips on every row explaining what it does.
+The per-display settings panel gains three rows — **Loop**, **Powered** and **Audio range** — next to
+the original Quality, Brightness, 3D audio, Playback mode and Access rows, plus a **search box** that
+filters the rows as you type. Every row has a hover tooltip explaining it.
 
 <!--
 Add a screenshot of the redesigned settings menu here once a 2.0 build is verified and
@@ -110,9 +113,9 @@ in-game, matching the original README's style, e.g.:
 -->
 
 ### Media queue & playback controls
-- **Up Next queue** — queue videos to play after the current one, per display.
-- **Play now / Add to queue picker** — choosing a new video asks whether to play it immediately or
-  queue it behind what's already playing.
+- **Video queue** — queue videos to play after the current one, per display. In the menu, the small
+  **+** on a search result or suggestion card adds it to the queue (clicking the card itself still
+  plays it right away); `/display queue` adds, removes, skips, clears and lists.
 - **Loop toggle** — replays a display's video from the start instead of stopping at the end.
   Defaults to **off** for new displays, and is automatically locked (forced off, non-editable)
   while a display is playing a live stream.

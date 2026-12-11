@@ -1,0 +1,33 @@
+# Dream Displays 2.0 wiki
+
+Dream Displays puts real video screens into Minecraft: build a wall of black concrete, turn it into
+a display, paste a link, and everyone nearby watches together. YouTube (videos and livestreams),
+Twitch, Kick, Bilibili, Vimeo and direct video links all work.
+
+**Dream Displays 2.0** is a rework of the original mod by
+[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays). It keeps everything the original
+does and adds:
+
+- A server-wide **Admin screen** to manage every display remotely
+- **Sync Groups** that mirror playback across two neighbouring screens
+- A per-display **video queue**
+- **Loop**, **Powered** and **Audio range** controls, plus a search box in the settings panel
+- A **Server Staff** access level for moderating displays
+
+> [!NOTE]
+> This wiki covers **2.0**. Bugs in 2.0 belong on
+> [this fork's issue tracker](https://github.com/ArtelTroyard/dreamdisplays-2.0/issues), not on the
+> original project.
+
+## Pages
+
+| Page | For |
+|---|---|
+| [[Installation]] | Picking the right file for your loader and Minecraft version, and upgrading from 1.x |
+| [[Using Displays]] | Building a display, the menu, the queue, loop, power, audio range, Sync Groups |
+| [[Server Admins]] | The Admin screen, access levels, configuration, Paper / Folia notes |
+| [[Commands and Permissions]] | Every `/display` command and the permission node behind it |
+| [[Troubleshooting]] | Frozen or stuttering video, missing menus, what to send in a bug report |
+| [[Credits]] | Who made what |
+
+<img alt="The 2.0 Admin screen (illustration)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">

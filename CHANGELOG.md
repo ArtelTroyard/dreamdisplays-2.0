@@ -12,9 +12,8 @@
   the server without standing at it, plus a mass enable/disable-all action
 - **Sync Groups**: link two physically adjacent displays so playback, seeking, video changes, and
   the queue mirror across both
-- Redesigned settings menu: tabbed (Playback / Access & sync / Advanced), with a live search box
-  and hover tooltips on every row
-- Per-display **video queue** ("Up Next"), with a play-now-or-queue choice when setting a new video
+- Settings panel gains **Loop**, **Powered** and **Audio range** rows and a live **search box**
+- Per-display **video queue**: a "+" on any search result queues it; `/display queue` manages it
 - **Loop toggle**, off by default, auto-locked off while a display is playing a live stream
 - **Powered switch** to turn a display on or off without losing its place in the video
 - Independent **per-display audio range**, no longer tied to render distance
@@ -28,9 +27,9 @@
 
 ### Features
 
-- Added a tabbed per-display settings menu (Playback / Access & sync / Advanced) with a live
-  search box and hover tooltips
-- Added an "Up Next" queue per display, with a play-now-or-queue choice when setting a new video
+- Added a search box to the per-display settings panel that filters its rows as you type
+- Added a video queue per display: the "+" on a search result or suggestion card queues it, while
+  clicking the card itself still plays it right away
 - Added a loop toggle for each display, off by default for new displays and auto-locked off while
   it is playing a live stream
 - Added a powered on/off switch that pauses a display without losing its place
