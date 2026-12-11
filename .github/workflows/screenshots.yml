@@ -48,13 +48,27 @@ jobs:
           xvfb-run -a glxinfo -B | head -n 20 || true
 
       - name: Run the client and take screenshots
+        timeout-minutes: 20
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+          # 26.x opens its window through SDL3; point it at the X server Xvfb provides.
+          SDL_VIDEODRIVER: x11
         run: |
           set -o pipefail
           jar=$(ls "$PWD"/jars/dreamdisplays-fabric-26.3-*.jar | head -n1)
           echo "Testing $jar"
           chmod +x ./gradlew
+          # Watchdog: if the client has made no progress after 8 minutes, print every thread of the
+          # game's JVM (so the log shows where it is stuck) and stop it.
+          (
+            sleep 480
+            pid=$(pgrep -f 'net.fabricmc.devlaunchinjector.Main' | head -n1 || true)
+            if [ -n "$pid" ]; then
+              echo "::warning::Client still running after 8 minutes; thread dump follows"
+              jstack "$pid" || kill -3 "$pid" || true
+              sleep 5; kill "$pid" || true
+            fi
+          ) &
           xvfb-run -a -s "-screen 0 1920x1080x24" \
             ./gradlew -p .github/screenshots runClientGameTest -PddJar="$jar" --no-daemon --stacktrace \
             2>&1 | tee screenshots.log
