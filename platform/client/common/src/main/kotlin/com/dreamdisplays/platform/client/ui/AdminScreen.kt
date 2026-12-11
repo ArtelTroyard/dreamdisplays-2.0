@@ -172,9 +172,9 @@ class AdminScreen private constructor(
             val visible = rowY + UiTheme.ROW_H >= viewportTop && rowY <= viewportBottom
             row.inViewport = visible
             // syncState() already ran for this frame, so apply it now rather than one frame late.
-            row.powered.visible = visible
-            row.loop.visible = visible
-            row.delete.visible = visible
+            row.powered.syncVisibility()
+            row.loop.syncVisibility()
+            row.delete.syncVisibility()
             if (visible) drawRow(g, f, row, innerX, rowY, innerW)
             rowY += UiTheme.ROW_H + UiTheme.ROW_GAP
         }

@@ -28,6 +28,7 @@ import com.dreamdisplays.platform.server.playback.FullscreenBroadcastManager
 import com.dreamdisplays.platform.server.playback.TimelineManager
 import com.dreamdisplays.platform.server.playback.WatchPartyManager
 import com.dreamdisplays.platform.server.utils.MessageUtil
+import com.dreamdisplays.platform.server.utils.RegionUtil
 import com.dreamdisplays.core.server.utils.ServerMessage
 import com.dreamdisplays.platform.server.utils.sendTo
 import com.dreamdisplays.platform.server.utils.VanillaPermissions
@@ -347,7 +348,7 @@ object VanillaDisplayActions {
      */
     fun adminListDisplays(player: ServerPlayer): List<AdminDisplaySummary> {
         if (!isAdmin(player)) return []
-        val server = player.server
+        val server = RegionUtil.playerServer(player)
         val ownerNameCache = mutableMapOf<java.util.UUID, String?>()
         val all = DisplayManager.getDisplays().filterIsInstance<VanillaDisplayData>()
         if (all.size > AdminDisplayList.MAX_ROWS) {
@@ -427,7 +428,7 @@ object VanillaDisplayActions {
      */
     fun adminDelete(player: ServerPlayer, displayId: java.util.UUID) {
         if (!isAdmin(player)) return
-        val displayData = DisplayManager.getDisplayData(displayId) ?: return
+        val displayData = DisplayManager.getDisplayData(displayId) as? VanillaDisplayData ?: return
 
         ServerApiHost.current?.askDelete(displayData, player.uuid)?.let { reason ->
             if (reason.isNotEmpty()) MessageUtil.sendColoredMessage(player, reason)

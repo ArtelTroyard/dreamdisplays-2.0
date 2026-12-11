@@ -54,6 +54,15 @@ abstract class UiWidget(message: Component) : AbstractWidget(0, 0, 0, 0, message
     }
 
     /**
+     * Re-applies [visibleWhen] mid-frame, for owners whose visibility input changed after
+     * [syncState] already ran (vanilla's `visible` flag isn't writable from outside the widget on
+     * every version).
+     */
+    fun syncVisibility() {
+        visible = visibleWhen()
+    }
+
+    /**
      * Version-neutral render body; implement all drawing here.
      */
     protected abstract fun draw(g: GuiGraphicsCompat, mouseX: Int, mouseY: Int, partialTick: Float)
