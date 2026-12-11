@@ -106,11 +106,10 @@ The per-display settings panel gains three rows — **Loop**, **Powered** and **
 the original Quality, Brightness, 3D audio, Playback mode and Access rows, plus a **search box** that
 filters the rows as you type. Every row has a hover tooltip explaining it.
 
-<!--
-Add a screenshot of the redesigned settings menu here once a 2.0 build is verified and
-in-game, matching the original README's style, e.g.:
-![Settings menu](https://i.imgur.com/REPLACE_ME.png)
--->
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/settings.png" width="420" alt="The 2.0 settings panel"></div>
+
+<!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
+exists, matching the original README's style. -->
 
 ### Media queue & playback controls
 - **Video queue** — queue videos to play after the current one, per display. In the menu, the small
@@ -144,11 +143,10 @@ playback mode, Sync Group link status, and URL — with per-row controls to powe
 loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
 stand next to the display.
 
-<!--
-Add a screenshot of the server-wide Admin screen (/display admin) here once a 2.0 build is
-verified and in-game, matching the original README's style, e.g.:
-![Admin panel](https://i.imgur.com/REPLACE_ME.png)
--->
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760" alt="The 2.0 Admin screen"></div>
+
+<!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
+exists, matching the original README's style. -->
 
 ## Commands
 
@@ -228,6 +226,7 @@ What has been checked, by this repo's own GitHub Actions workflows:
 | `/display` command tree registered on all four | Pass |
 | Upgrade: a world with a display saved by the original mod (1.10.12) boots on 2.0 and keeps it | Pass |
 | Unit tests and protocol-schema check | Pass |
+| A real Fabric 26.3 client starts with the mod; Dream Displays initialises (native decoder, FFmpeg) | Pass |
 | Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |
 
 A server boot never loads client code, so the last row is the one still open. Before relying on it,
