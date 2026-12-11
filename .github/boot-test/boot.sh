@@ -38,11 +38,19 @@ fi
 if grep -nE 'Unknown or incomplete command' "$log"; then
   echo "::error::[$label] a /display command was not registered"; fail=1
 fi
-if grep -nE '/(ERROR|FATAL)\]' "$log" | grep -iE 'dreamdisplays|DreamDisplays|com\.dreamdisplays'; then
+# Fabric/NeoForge log "[thread/ERROR]", Paper/Folia log "[hh:mm:ss ERROR]".
+if grep -nE '[/ ](ERROR|FATAL)\]' "$log" | grep -iE 'dreamdisplays|DreamDisplays|com\.dreamdisplays'; then
   echo "::error::[$label] Dream Displays logged errors"; fail=1
 fi
+# Any stack trace running through our code -- on Folia this is how a wrong-thread access shows up.
+if grep -nE '^[[:space:]]+at com\.dreamdisplays\.' "$log"; then
+  echo "::error::[$label] an exception was thrown through Dream Displays code"; fail=1
+fi
+if grep -nE 'is not marked as supporting Folia|Could not load plugin|Error occurred while enabling' "$log"; then
+  echo "::error::[$label] the plugin did not load"; fail=1
+fi
 echo "--- [$label] all ERROR/WARN lines (for review) ---"
-grep -nE '/(ERROR|WARN|FATAL)\]' "$log" | head -n 200 || true
+grep -nE '[/ ](ERROR|WARN|FATAL)\]' "$log" | head -n 200 || true
 echo "--- [$label] Dream Displays lines ---"
 grep -niE 'dreamdisplays|dream displays|\[D \||^D \|' "$log" | head -n 200 || true
 exit $fail

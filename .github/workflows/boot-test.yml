@@ -188,6 +188,68 @@ jobs:
             server/crash-reports/
           if-no-files-found: ignore
 
+  bukkit:
+    name: ${{ matrix.project }} server (newest Folia version)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [folia, paper]
+    steps:
+      - uses: actions/checkout@v6.0.3
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-java@v5.2.0
+        with:
+          java-version: 25
+          distribution: temurin
+
+      # The Paper plugin is built once, against the Paper API of the Java 21 build (see _build.yml).
+      - name: Download CI jars
+        uses: actions/download-artifact@v8.0.1
+        with:
+          pattern: build-jars-*
+          path: jars
+          merge-multiple: true
+          run-id: ${{ inputs.ci_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Set up server
+        run: |
+          set -euo pipefail
+          # Both jobs boot the newest Minecraft version Folia has, so Paper is a like-for-like baseline.
+          read -r version _ < <(python3 .github/boot-test/papermc.py folia)
+          read -r version url < <(python3 .github/boot-test/papermc.py ${{ matrix.project }} "$version")
+          echo "${{ matrix.project }} $version: $url"
+          echo "SERVER_VERSION=$version" >> "$GITHUB_ENV"
+          mkdir -p server/plugins
+          curl -fsSL -o server/server.jar "$url"
+          cp jars/dreamdisplays-paper-*.jar server/plugins/
+          ls server/plugins
+          echo "eula=true" > server/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
+
+      - name: Boot Dream Displays 2.0
+        env:
+          CONSOLE_CMDS: |
+            display help
+            display list
+            display stats
+        run: .github/boot-test/boot.sh ${{ matrix.project }} java -Xmx3G -jar server.jar --nogui
+
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: boot-logs-${{ matrix.project }}
+          path: |
+            boot-*.log
+            server/logs/
+            server/crash-reports/
+          if-no-files-found: ignore
+
   unit-tests:
     name: Unit tests (${{ inputs.mc }})
     runs-on: ubuntu-26.04

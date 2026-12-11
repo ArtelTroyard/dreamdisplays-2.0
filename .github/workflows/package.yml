@@ -1,7 +1,7 @@
 name: Package
 
-# Collects every jar a green CI run produced into a DRAFT GitHub release, with
-# SHA-256 checksums and the changelog entry as the notes. Nothing is published
+# Collects every jar a green CI run produced into a DRAFT GitHub release (replacing an
+# earlier draft of the same tag), with SHA-256 checksums and the changelog entry as the notes. Nothing is published
 # until someone opens the draft and presses "Publish release".
 #
 #   gh workflow run package.yml -f ci_run_id=<id> -f tag=2.0.0
@@ -50,8 +50,17 @@ jobs:
           sha256sum *.jar > SHA256SUMS.txt
           cat SHA256SUMS.txt
           cd ..
-          # The newest changelog entry: from the first "# " heading up to the next one.
-          awk 'NR==1 && /^# /{p=1; next} p && /^# /{exit} p' CHANGELOG.md > notes.md
+          {
+            echo "Dream Displays 2.0 is a rework of [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)"
+            echo "by ArtelTroyard. Please report bugs in this build [on this fork](https://github.com/ArtelTroyard/dreamdisplays-2.0/issues),"
+            echo "not on the original project. What has and hasn't been tested is listed in the README's"
+            echo "[Build status](https://github.com/ArtelTroyard/dreamdisplays-2.0#build-status) section."
+            echo
+            # The newest changelog entry, from its heading up to the next one, minus the attribution
+            # blockquote at its top (the paragraph above says the same thing for release readers).
+            awk 'NR==1 && /^# /{p=1; next} p && /^# /{exit} p' CHANGELOG.md \
+              | awk 'started || (!/^>/ && !/^[[:space:]]*$/) {started=1; print}'
+          } > notes.md
           {
             echo
             echo "---"
@@ -67,12 +76,20 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::A release named $TAG already exists; delete it or pick another tag"
-            exit 1
-          fi
+          # Releases with this tag. A draft is replaced (it was never public); a published one stops us.
+          existing=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$TAG\") | \"\(.id) \(.draft)\"")
+          while read -r id draft; do
+            [ -z "$id" ] && continue
+            if [ "$draft" != "true" ]; then
+              echo "::error::Release $TAG is already published; pick another tag"
+              exit 1
+            fi
+            echo "Replacing draft release $id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+          done <<< "$existing"
           gh release create "$TAG" jars/*.jar jars/SHA256SUMS.txt \
             --draft --target "${{ github.sha }}" \
             --title "Dream Displays $TAG" \
             --notes-file notes.md
-          gh release view "$TAG" --json url,assets --jq '.url, (.assets[].name)'
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .html_url, (.assets[].name)"
