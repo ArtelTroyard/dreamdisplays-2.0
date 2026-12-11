@@ -4,11 +4,9 @@
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2+-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Release-v2.0.0--rework-00b894?style=for-the-badge" alt="Work in progress">
-  <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20%7C%0984e3?style=for-the-badge"%20alt="Platforms">
-  <img src="https://img.shields.io/badge/-Fabric%20%7C%20NeoForge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge"%20alt="Platforms">
+  <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper-0984e3?style=for-the-badge" alt="Platforms">
 </div>
 <div align="center">
-<a href="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20%7C%0984e3?style=for-the-badge"%20alt="Platforms">  
 <a href="https://www.curseforge.com/minecraft/mc-mods/dream-display-2-0/preview"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
 <a href="https://github.com/ArtelTroyard/dreamdisplays-2.0/tree/feature/dreamdisplays-2.0"><img src="https://i.imgur.com/fd254hJ.png" height="48" alt="GitHub"></a>
 <a href="https://ko-fi.com/arnodoelinger"><img src="https://i.imgur.com/L3Zx1Wu.png" height="48" alt="Ko-Fi"></a>
@@ -18,7 +16,8 @@
 > **Work in progress.** This is an active rework, not a finished release — expect rough edges, and
 > note that no build of it has been verified yet (see [Build status](#build-status)).
 
-Eight new client-to-server packets are dispatched on each of the four, through the same permission checks.
+The 2.0 additions are not Fabric-only: all eight new client-to-server packets are dispatched on
+each of the four client/server combinations below, through the same permission checks.
 
 | | |
 |---|---|
@@ -68,15 +67,15 @@ Place a display block, point it at a wall or in the air, and stream a video onto
 nearby to watch together — with selectable playback quality (auto, or a fixed resolution) and,
 for YouTube, a chosen audio language track.
 
-| Source | What's supported |
-|---|---|
-| YouTube | Videos and livestreams, with audio-language selection |
-| Twitch | Channels, VODs, and clips |
-| Kick | Channels and VODs |
-| Bilibili | Videos, live rooms, and `b23.tv` short links |
-| Vimeo | Videos |
-| Direct links | Raw video files or streaming manifests, including recognized Google Drive, Dropbox, and Imgur (`.gifv`) share links |
-| Anything else | Passed to the extractor chain as a best-effort fallback |
+| | Source | What's supported |
+|---|---|---|
+| <img src="https://cdn.simpleicons.org/youtube" width="32" height="32" alt="YouTube"> | **YouTube** | Videos and livestreams, with audio-language selection |
+| <img src="https://cdn.simpleicons.org/twitch" width="32" height="32" alt="Twitch"> | **Twitch** | Channels, VODs, and clips |
+| <img src="https://cdn.simpleicons.org/kick" width="32" height="32" alt="Kick"> | **Kick** | Channels and VODs |
+| <img src="https://cdn.simpleicons.org/bilibili" width="32" height="32" alt="Bilibili"> | **Bilibili** | Videos, live rooms, and `b23.tv` short links |
+| <img src="https://cdn.simpleicons.org/vimeo" width="32" height="32" alt="Vimeo"> | **Vimeo** | Videos |
+| <img src="https://cdn.simpleicons.org/googledrive" width="28" height="28" alt="Google Drive"><br><img src="https://cdn.simpleicons.org/dropbox" width="28" height="28" alt="Dropbox"><br><img src="https://cdn.simpleicons.org/imgur" width="28" height="28" alt="Imgur"> | **Direct links** | Raw video files or streaming manifests, including recognized Google Drive, Dropbox, and Imgur (`.gifv`) share links |
+| <img src="https://cdn.simpleicons.org/googlechrome" width="32" height="32" alt="Web"> | **Anything else** | Passed to the extractor chain as a best-effort fallback |
 
 (Verified against `MediaPlatform.kt` and `CustomMediaUrls.kt` — this part is unchanged from the
 original mod, not something this fork added.)
@@ -103,7 +102,11 @@ A tabbed per-display settings menu (**Playback**, **Access & sync**, **Advanced*
 box that filters settings rows as you type, instant world updates as you change a setting, and
 hover tooltips on every row explaining what it does.
 
-# Settings Menu
+<!--
+Add a screenshot of the redesigned settings menu here once a 2.0 build is verified and
+in-game, matching the original README's style, e.g.:
+![Settings menu](https://i.imgur.com/REPLACE_ME.png)
+-->
 
 ### Media queue & playback controls
 - **Up Next queue** — queue videos to play after the current one, per display.
@@ -137,7 +140,11 @@ playback mode, Sync Group link status, and URL — with per-row controls to powe
 loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
 stand next to the display.
 
-# Admin Panel
+<!--
+Add a screenshot of the server-wide Admin screen (/display admin) here once a 2.0 build is
+verified and in-game, matching the original README's style, e.g.:
+![Admin panel](https://i.imgur.com/REPLACE_ME.png)
+-->
 
 ## Commands
 
