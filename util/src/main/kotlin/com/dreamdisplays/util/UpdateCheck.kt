@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory
  */
 object UpdateCheck {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val API = "https://api.github.com/repos/arnodoelinger/dreamdisplays/releases/latest"
+    private const val API = "https://api.github.com/repos/ArtelTroyard/dreamdisplays-2.0/releases/latest"
 
     @Volatile
     private var checked = false
@@ -49,7 +49,7 @@ object UpdateCheck {
                 DreamHttpClient.RequestOptions(
                     headers = DreamHttpClient.headersOf(
                         "User-Agent" to
-                                "DreamDisplays/${GeneralUtil.getModVersion()} (+github.com/arnodoelinger/dreamdisplays)",
+                                "DreamDisplays/${GeneralUtil.getModVersion()} (+github.com/ArtelTroyard/dreamdisplays-2.0)",
                         "Accept" to "application/vnd.github+json",
                     ),
                     connectTimeoutMs = 5_000,

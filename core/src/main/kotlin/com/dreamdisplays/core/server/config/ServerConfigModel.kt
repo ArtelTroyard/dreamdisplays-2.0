@@ -93,8 +93,8 @@ data class SettingsSection(
      */
     data class UpdatesConfig(
         val enabled: Boolean = true,
-        val repo_name: String = "dreamdisplays",
-        val repo_owner: String = "arnodoelinger",
+        val repo_name: String = "dreamdisplays-2.0",
+        val repo_owner: String = "ArtelTroyard",
     )
 
     /**
@@ -370,8 +370,8 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
         ),
         updates = SettingsSection.UpdatesConfig(
             enabled = t?.getBoolean("updates.enabled") ?: true,
-            repo_name = t?.getString("updates.repo_name") ?: "dreamdisplays",
-            repo_owner = t?.getString("updates.repo_owner") ?: "arnodoelinger"
+            repo_name = t?.getString("updates.repo_name") ?: "dreamdisplays-2.0",
+            repo_owner = t?.getString("updates.repo_owner") ?: "ArtelTroyard"
         ),
         display = SettingsSection.DisplayConfig(
             selection_material = t?.getString("display.selection_material") ?: "minecraft:diamond_axe",

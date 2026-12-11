@@ -1,16 +1,16 @@
 modLoader = "javafml"
 loaderVersion = "${forgeLoaderRange}"
 license = "LGPL-3.0"
-issueTrackerURL = "https://github.com/arnodoelinger/dreamdisplays/issues"
+issueTrackerURL = "https://github.com/ArtelTroyard/dreamdisplays-2.0/issues"
 
 [[mods]]
 
 modId = "dreamdisplays"
 version = "${version}"
 displayName = "Dream Displays 2.0"
-displayURL = "https://github.com/arnodoelinger/dreamdisplays"
+displayURL = "https://github.com/ArtelTroyard/dreamdisplays-2.0"
 logoFile = "assets/dreamdisplays/icon.png"
-authors = "arnodoelinger, INotSleep, Kolyakot33, Toffikk"
+authors = "arnodoelinger, INotSleep, Kolyakot33, Toffikk; 2.0 rework by ArtelTroyard"
 description = "Create in-game screens to stream your favorite videos in Minecraft."
 
 [[dependencies.dreamdisplays]]

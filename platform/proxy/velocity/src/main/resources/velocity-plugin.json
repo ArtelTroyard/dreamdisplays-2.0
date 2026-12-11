@@ -3,9 +3,10 @@
   "name": "Dream Displays Proxy",
   "version": "${version}",
   "description": "Network coordinator for Dream Displays.",
-  "url": "https://github.com/arnodoelinger/dreamdisplays",
+  "url": "https://github.com/ArtelTroyard/dreamdisplays-2.0",
   "authors": [
-    "arnodoelinger"
+    "arnodoelinger",
+    "ArtelTroyard"
   ],
   "dependencies": [],
   "main": "com.dreamdisplays.platform.proxy.velocity.DreamDisplaysVelocity"

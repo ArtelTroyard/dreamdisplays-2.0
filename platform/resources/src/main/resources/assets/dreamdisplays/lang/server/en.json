@@ -84,7 +84,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://modrinth.com/plugin/dreamdisplays/versions"
+          "value": "https://github.com/ArtelTroyard/dreamdisplays-2.0/releases"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -128,7 +128,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://modrinth.com/plugin/dreamdisplays"
+          "value": "https://github.com/ArtelTroyard/dreamdisplays-2.0/releases"
         },
         "hoverEvent": {
           "action": "show_text",
@@ -158,7 +158,7 @@
         "underlined": true,
         "clickEvent": {
           "action": "open_url",
-          "value": "https://modrinth.com/plugin/dreamdisplays"
+          "value": "https://github.com/ArtelTroyard/dreamdisplays-2.0/releases"
         },
         "hoverEvent": {
           "action": "show_text",

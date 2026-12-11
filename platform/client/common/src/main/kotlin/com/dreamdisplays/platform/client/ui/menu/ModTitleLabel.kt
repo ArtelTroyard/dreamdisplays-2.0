@@ -56,7 +56,7 @@ class ModTitleLabel {
     }
 
     /**
-     * Opens the Modrinth versions page if an update arrow is shown and the click hits the label.
+     * Opens the fork's releases page if an update arrow is shown and the click hits the label.
      */
     fun handleClick(mx: Int, my: Int): Boolean {
         if (!UpdateCheck.shouldShowArrow()) return false
@@ -69,6 +69,6 @@ class ModTitleLabel {
     }
 
     companion object {
-        private const val MODRINTH_URL = "https://modrinth.com/plugin/dreamdisplays/versions"
+        private const val MODRINTH_URL = "https://github.com/ArtelTroyard/dreamdisplays-2.0/releases"
     }
 }
