@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This project has moved.** Dream Displays 2.0 continues as **Nova Display**:
+> **https://github.com/ArtelTroyard/nova-display**. This repository is archived and no longer
+> updated; new releases, issues and the wiki live there.
+
 <div align="center">
   <a href="https://github.com/ArtelTroyard/dreamdisplays-2.0"><img src="https://i.imgur.com/ThJxXlh.jpeg" height="600" alt="2.0 Fork Repository"></a>
 </div>
