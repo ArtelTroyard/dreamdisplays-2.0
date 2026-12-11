@@ -1,5 +1,5 @@
 {
-  "active": "1.21.11",
+  "active": "26.3",
   "versions": {
     "1.18.2": {
       "minecraft.version": "1.18.2",
@@ -25,7 +25,8 @@
       "cloth.config.forge": "ZbWG3eJW",
       "joml.version": "1.10.5",
       "paper.api.version": "1.20.1-R0.1-SNAPSHOT",
-      "paper.minecraft.api": "1.20"
+      "paper.minecraft.api": "1.20",
+      "resource.pack.format": "8"
     },
     "1.19.4": {
       "minecraft.version": "1.19.4",
@@ -48,7 +49,8 @@
       "sodium.compile.version": "mc1.19.4-0.4.10",
       "iris.compile.version": "1.6.11+1.19.4",
       "paper.api.version": "1.20.1-R0.1-SNAPSHOT",
-      "paper.minecraft.api": "1.20"
+      "paper.minecraft.api": "1.20",
+      "resource.pack.format": "13"
     },
     "1.20.1": {
       "minecraft.version": "1.20.1",
@@ -73,7 +75,8 @@
       "iris.compile.version": "1.7.6+1.20.1",
       "paper.api.version": "1.20.1-R0.1-SNAPSHOT",
       "paper.minecraft.api": "1.20",
-      "paper.standalone": "true"
+      "paper.standalone": "true",
+      "resource.pack.format": "15"
     },
     "1.21.1": {
       "minecraft.version": "1.21.1",
@@ -95,7 +98,8 @@
       "paper.api.version": "1.21.1-R0.1-SNAPSHOT",
       "paper.minecraft.api": "1.21.1",
       "neoforge.loader.range": "[21.1,)",
-      "neoforge.minecraft.range": "[1.21.1]"
+      "neoforge.minecraft.range": "[1.21.1]",
+      "resource.pack.format": "34"
     },
     "1.21.11": {
       "minecraft.version": "1.21.11",
@@ -135,7 +139,8 @@
       "paper.api.version": "26.1.2.build.72-stable",
       "paper.minecraft.api": "26.1.2",
       "neoforge.loader.range": "[26.1.2.0,)",
-      "neoforge.minecraft.range": "[26.1.2]"
+      "neoforge.minecraft.range": "[26.1.2]",
+      "resource.pack.format": "84"
     },
     "26.2": {
       "minecraft.version": "26.2",
@@ -155,7 +160,8 @@
       "paper.api.version": "26.2.build.112-stable",
       "paper.minecraft.api": "26.2",
       "neoforge.loader.range": "[26.2.0.0-beta,)",
-      "neoforge.minecraft.range": "[26.2]"
+      "neoforge.minecraft.range": "[26.2]",
+      "resource.pack.format": "88"
     },
     "26.3": {
       "minecraft.version": "26.3",
@@ -176,7 +182,8 @@
       "paper.api.version": "26.3-rc-3.build.1-alpha",
       "paper.minecraft.api": "26.3",
       "neoforge.loader.range": "[26.3.0,)",
-      "neoforge.minecraft.range": "[26.3]"
+      "neoforge.minecraft.range": "[26.3]",
+      "resource.pack.format": "97"
     },
     "26.4": {
       "minecraft.version": "26.4",
