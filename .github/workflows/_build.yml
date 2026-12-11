@@ -232,11 +232,35 @@ jobs:
         shell: bash
         run: cargo install cargo-zigbuild --locked
 
+      # Homebrew on the hosted macOS runners intermittently stalls here (it hung until the 60-minute
+      # job timeout in several runs). Skip its self-update, and give each install attempt 10 minutes
+      # before killing it and retrying, so a stall costs minutes instead of the whole run.
       - name: Install FFmpeg dependencies on macOS
         if: runner.os == 'macOS'
+        timeout-minutes: 35
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: "1"
+          HOMEBREW_NO_ANALYTICS: "1"
         run: |
           set -euo pipefail
-          brew install ffmpeg pkg-config
+          installed=false
+          for attempt in 1 2 3; do
+            brew install ffmpeg pkg-config &
+            pid=$!
+            for _ in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+            if kill -0 "$pid" 2>/dev/null; then
+              echo "::warning::brew install stalled (attempt $attempt); killing and retrying"
+              pkill -P "$pid" 2>/dev/null || true
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              continue
+            fi
+            if wait "$pid"; then installed=true; break; fi
+            echo "::warning::brew install failed (attempt $attempt); retrying"
+          done
+          $installed || { echo "::error::brew install ffmpeg did not succeed in 3 attempts"; exit 1; }
           ffmpeg_ver="$(brew list --versions ffmpeg | awk '{print $2}')"
           echo "FFMPEG_CACHE_SUFFIX=ffmpeg-${ffmpeg_ver}" >> "$GITHUB_ENV"
           echo "PKG_CONFIG_PATH=$(brew --prefix ffmpeg)/lib/pkgconfig" >> "$GITHUB_ENV"
