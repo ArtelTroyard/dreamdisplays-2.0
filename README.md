@@ -4,7 +4,7 @@
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2+-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Release-v2.0.0--rework-00b894?style=for-the-badge" alt="Work in progress">
-  <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper-0984e3?style=for-the-badge" alt="Platforms">
+  <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
 </div>
 <div align="center">
 <a href="https://www.curseforge.com/minecraft/mc-mods/dream-display-2-0/preview"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
@@ -13,8 +13,8 @@
 </div>
 
 # Dream Displays 2.0
-> **Server-verified, client testing pending.** Every target builds and the Fabric / NeoForge 26.3
-> servers boot cleanly with it, but it hasn't been played on a real client yet (see
+> **Server-verified, client testing pending.** Every target builds and Fabric, NeoForge, Paper and
+> Folia 26.3 servers boot cleanly with it, but it hasn't been played on a real client yet (see
 > [Build status](#build-status)).
 
 The 2.0 additions are not Fabric-only: all eight new client-to-server packets are dispatched on
@@ -23,7 +23,7 @@ each of the four client/server combinations below, through the same permission c
 | | |
 |---|---|
 | **Client loaders** | Fabric, NeoForge, Forge |
-| **Server** | Paper plugin, or the mod's own server-side on Fabric / NeoForge / Forge |
+| **Server** | Paper or Folia plugin, or the mod's own server-side on Fabric / NeoForge / Forge |
 | **Minecraft version built by default** | `26.3` |
 | **Java for that build** | `25` |
 | **Other selectable versions** | `1.18.2`, `1.19.4`, `1.20.1`, `1.21.1`, `1.21.11`, `26.1.2`, `26.2`, `26.4` |
@@ -221,7 +221,8 @@ What has been checked, by this repo's own GitHub Actions workflows:
 | Native libraries, all 6 platforms | Pass |
 | Fabric 26.3 dedicated server boots to `Done`, no mixin or startup errors (`boot-test.yml`) | Pass |
 | NeoForge 26.3 dedicated server boots to `Done`, no mixin or startup errors | Pass |
-| `/display` command tree registered on both | Pass |
+| Paper plugin loads and enables on Paper 26.3 and on Folia 26.3, no errors | Pass |
+| `/display` command tree registered on all four | Pass |
 | Upgrade: a world with a display saved by the original mod (1.10.12) boots on 2.0 and keeps it | Pass |
 | Unit tests and protocol-schema check | Pass |
 | Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |

@@ -21,6 +21,8 @@
 - New **Server Staff** access tier for moderation, deliberately excluding the display's own owner
   once engaged
 - Default build now targets Minecraft **26.3** (Java 25); eight other versions remain selectable
+- Verified booting on Fabric, NeoForge, Paper and Folia 26.3 servers, including upgrading a world
+  that has displays saved by the original mod
 
 ## Client
 
