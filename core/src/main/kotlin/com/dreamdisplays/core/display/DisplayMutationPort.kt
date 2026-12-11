@@ -24,6 +24,26 @@ interface DisplayMutationPort {
     fun setAccess(id: DisplayId, access: DisplayAccess)
 
     /**
+     * Sets whether [id] replays its video from the start instead of stopping at the end.
+     */
+    fun setLoop(id: DisplayId, loop: Boolean)
+
+    /**
+     * Turns [id] on or off without losing its playback position.
+     */
+    fun setPowered(id: DisplayId, powered: Boolean)
+
+    /**
+     * Sets the max distance in blocks [id]'s audio can be heard at, or `null` for each viewer's default.
+     */
+    fun setAudioRange(id: DisplayId, range: Int?)
+
+    /**
+     * Appends [url] / [lang] to [id]'s queue instead of playing it now.
+     */
+    fun queueAdd(id: DisplayId, url: String, lang: String? = null)
+
+    /**
      * Deletes [id].
      */
     fun delete(id: DisplayId)

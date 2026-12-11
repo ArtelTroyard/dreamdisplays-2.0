@@ -54,6 +54,19 @@ class AdminScreen private constructor(
         val delete: IconButton,
     ) {
         /**
+         * Whether the row is inside the scroll viewport this frame. Drives its widgets' visibility,
+         * so a row scrolled out of view can't be clicked through the panel's edges.
+         */
+        var inViewport: Boolean = false
+
+        init {
+            val inView = { inViewport }
+            powered.visibleWhen = inView
+            loop.visibleWhen = inView
+            delete.visibleWhen = inView
+        }
+
+        /**
          * The row's one-line label, built once. [summary] is an immutable snapshot and the whole
          * screen is rebuilt whenever a fresh listing arrives, so this can never go stale.
          */
@@ -157,9 +170,11 @@ class AdminScreen private constructor(
         var rowY = viewportTop - scrollOffset
         for (row in rows) {
             val visible = rowY + UiTheme.ROW_H >= viewportTop && rowY <= viewportBottom
-            row.powered.shown = visible
-            row.loop.shown = visible
-            row.delete.shown = visible
+            row.inViewport = visible
+            // syncState() already ran for this frame, so apply it now rather than one frame late.
+            row.powered.visible = visible
+            row.loop.visible = visible
+            row.delete.visible = visible
             if (visible) drawRow(g, f, row, innerX, rowY, innerW)
             rowY += UiTheme.ROW_H + UiTheme.ROW_GAP
         }

@@ -67,6 +67,22 @@ class DefaultDisplaySystem(
         apply(commands.setAccess(id, access))
     }
 
+    override fun setLoop(id: DisplayId, loop: Boolean) {
+        apply(commands.setLoop(id, loop))
+    }
+
+    override fun setPowered(id: DisplayId, powered: Boolean) {
+        apply(commands.setPowered(id, powered))
+    }
+
+    override fun setAudioRange(id: DisplayId, range: Int?) {
+        apply(commands.setAudioRange(id, range))
+    }
+
+    override fun queueAdd(id: DisplayId, url: String, lang: String?) {
+        apply(commands.queueAdd(id, url, lang))
+    }
+
     override fun delete(id: DisplayId) {
         if (commands.delete(id)) removeDisplay(id)
     }

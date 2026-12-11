@@ -41,6 +41,27 @@ interface DisplayService {
     fun setAccess(id: DisplayId, access: DisplayAccess)
 
     /**
+     * Requests that [id] replay its video from the start instead of stopping at the end; the
+     * server validates and echoes the new state.
+     */
+    fun setLoop(id: DisplayId, loop: Boolean)
+
+    /**
+     * Requests that [id] be turned on or off without losing its playback position.
+     */
+    fun setPowered(id: DisplayId, powered: Boolean)
+
+    /**
+     * Requests [id]'s max audible distance in blocks, or `null` for each viewer's own default.
+     */
+    fun setAudioRange(id: DisplayId, range: Int?)
+
+    /**
+     * Requests that [url] / [lang] be appended to [id]'s queue instead of played now.
+     */
+    fun queueAdd(id: DisplayId, url: String, lang: String? = null)
+
+    /**
      * Deletes [id] entirely: purges its persisted data and unregisters it
      * (owner / admin).
      */

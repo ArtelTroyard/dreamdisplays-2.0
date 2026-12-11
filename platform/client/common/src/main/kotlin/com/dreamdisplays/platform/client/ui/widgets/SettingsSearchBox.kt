@@ -57,7 +57,10 @@ class SettingsSearchBox : UiWidget(ClientMessage.UI_SETTINGS_SEARCH.component())
         editBox.x = x
         editBox.y = y
         editBox.width = width
+        // The height setter doesn't exist before 1.21; older versions keep the box's built height.
+        //? if >=1.21 {
         editBox.height = height
+        //?}
         editBox.renderChild(g, mouseX, mouseY, partialTick)
     }
 
@@ -73,7 +76,22 @@ class SettingsSearchBox : UiWidget(ClientMessage.UI_SETTINGS_SEARCH.component())
 
     override fun charTyped(event: CharacterEvent): Boolean =
         if (editBox.isFocused) editBox.charTyped(event) else super.charTyped(event)
-    //?} else
+    //?}
+    //? if >=1.19.4 <1.21.11 {
+    /*override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
+        val handled = editBox.mouseClicked(mouseX, mouseY, button)
+        editBox.isFocused = editBox.isMouseOver(mouseX, mouseY)
+        return handled
+    }
+
+    override fun keyPressed(keyCode: Int, scanCode: Int, modifiers: Int): Boolean =
+        if (editBox.isFocused) editBox.keyPressed(keyCode, scanCode, modifiers)
+        else super.keyPressed(keyCode, scanCode, modifiers)
+
+    override fun charTyped(chr: Char, modifiers: Int): Boolean =
+        if (editBox.isFocused) editBox.charTyped(chr, modifiers) else super.charTyped(chr, modifiers)*/
+    //?}
+    //? if <1.19.4 {
     /*override fun mouseClicked(mouseX: Double, mouseY: Double, button: Int): Boolean {
         val handled = editBox.mouseClicked(mouseX, mouseY, button)
         editBox.setFocus(editBox.isMouseOver(mouseX, mouseY))
@@ -86,4 +104,5 @@ class SettingsSearchBox : UiWidget(ClientMessage.UI_SETTINGS_SEARCH.component())
 
     override fun charTyped(chr: Char, modifiers: Int): Boolean =
         if (editBox.isFocused) editBox.charTyped(chr, modifiers) else super.charTyped(chr, modifiers)*/
+    //?}
 }
