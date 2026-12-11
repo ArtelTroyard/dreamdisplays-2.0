@@ -1,5 +1,9 @@
 name: Screenshots
 
+# Status: on GitHub's hosted runners the client starts and Dream Displays initialises, but the
+# game then stalls after its renderer falls back from Vulkan (no GPU, software OpenGL only), so no
+# screenshots are produced. Kept for a runner with a GPU.
+#
 # Boots a real Fabric 26.3 client on a virtual screen with a CI-built Dream Displays jar, builds two
 # linked displays in a flat world, and screenshots the display menu, the Admin screen and the
 # displays in the world (see .github/screenshots). The images are committed to

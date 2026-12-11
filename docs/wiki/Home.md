@@ -1,3 +1,5 @@
+<img alt="Dream Displays" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/icon.png" width="96" align="right">
+
 # Dream Displays 2.0 wiki
 
 Dream Displays puts real video screens into Minecraft: build a wall of black concrete, turn it into
@@ -30,4 +32,4 @@ does and adds:
 | [[Troubleshooting]] | Frozen or stuttering video, missing menus, what to send in a bug report |
 | [[Credits]] | Who made what |
 
-<img alt="The 2.0 Admin screen (illustration)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">
+<img alt="The 2.0 Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">

@@ -22,5 +22,6 @@ Please don't report 2.0 bugs to the original project; use
 ## License
 LGPL-3.0, the same as the original.
 
-The screen images in this wiki are illustrations drawn from the 2.0 code's layout and labels, not
-in-game screenshots.
+The screen images in this wiki are composed from the mod's own UI sprites (panel, icons, red button)
+and the labels the 2.0 code uses. They are not in-game screenshots; those will replace them once
+2.0 has been captured on a real client.

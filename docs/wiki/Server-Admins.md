@@ -4,7 +4,7 @@
 
 `/display admin` opens a list of **every display on the server**, wherever you are standing.
 
-<img alt="The 2.0 Admin screen (illustration)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">
+<img alt="The 2.0 Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">
 
 Each row shows the owner, world and coordinates, playback mode, whether it is in a Sync Group, and
 its link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
