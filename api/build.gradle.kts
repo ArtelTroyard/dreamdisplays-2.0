@@ -22,8 +22,8 @@ publishing {
             artifactId = "dreamdisplays-api"
             from(components["java"])
             pom {
-                name.set("Dream Displays API")
-                description.set("Public API for integrating with Dream Displays.")
+                name.set("Nova Display API")
+                description.set("Public API for integrating with Nova Display (a continuation of Dream Displays).")
             }
         }
     }

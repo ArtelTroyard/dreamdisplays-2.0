@@ -1,5 +1,5 @@
 {
-  "dreamdisplays.ui.title": "Dream Displays",
+  "dreamdisplays.ui.title": "Nova Display",
   "dreamdisplays.mode.local": "Локальный",
   "dreamdisplays.mode.synced": "Синхронизированный",
   "dreamdisplays.mode.watch_party": "Совместный просмотр",
@@ -102,8 +102,8 @@
   "dreamdisplays.access.everyone": "Все",
   "dreamdisplays.access.region": "Участники региона",
   "dreamdisplays.access.locked": "Заблокирован",
-  "dreamdisplays.message.outdated_server": "Версия Dream Displays на этом сервере слишком старая, поэтому дисплеи здесь недоступны. Попросите администрацию сервера обновить её",
-  "dreamdisplays.config.title": "Настройки Dream Displays",
+  "dreamdisplays.message.outdated_server": "Версия Nova Display на этом сервере слишком старая, поэтому дисплеи здесь недоступны. Попросите администрацию сервера обновить её",
+  "dreamdisplays.config.title": "Настройки Nova Display",
   "dreamdisplays.config.category.general": "Основные",
   "dreamdisplays.config.value.auto": "Авто",
   "dreamdisplays.config.value.chunks": "%s чанков",

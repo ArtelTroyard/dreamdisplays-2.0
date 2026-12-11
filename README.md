@@ -1,23 +1,23 @@
 <div align="center">
-  <a href="https://github.com/ArtelTroyard/dreamdisplays-2.0"><img src="https://i.imgur.com/ThJxXlh.jpeg" height="600" alt="2.0 Fork Repository"></a>
+  <a href="https://github.com/ArtelTroyard/nova-display"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/images/nova-display-banner.jpg" width="900" alt="Nova Display"></a>
 </div>
 <div align="center">
   <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
-  <img src="https://img.shields.io/badge/Release-v2.0.0--rework-00b894?style=for-the-badge" alt="Work in progress">
+  <img src="https://img.shields.io/badge/Release-v1.0.0-510000?style=for-the-badge" alt="Release">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
 </div>
 <div align="center">
 <a href="https://www.curseforge.com/minecraft/mc-mods/dream-display-2-0/preview"><img src="https://i.imgur.com/p3OZHhH.png" height="48" alt="CurseForge"></a>
-<a href="https://github.com/ArtelTroyard/dreamdisplays-2.0/tree/feature/dreamdisplays-2.0"><img src="https://i.imgur.com/fd254hJ.png" height="48" alt="GitHub"></a>
+<a href="https://github.com/ArtelTroyard/nova-display"><img src="https://i.imgur.com/fd254hJ.png" height="48" alt="GitHub"></a>
 <a href="https://ko-fi.com/arnodoelinger"><img src="https://i.imgur.com/L3Zx1Wu.png" height="48" alt="Ko-Fi"></a>
 </div>
 
-# Dream Displays 2.0
+# Nova Display
 > **Server-verified, client testing pending.** Every target builds and Fabric, NeoForge, Paper and
 > Folia 26.3 servers boot cleanly with it, but it hasn't been played on a real client yet (see
 > [Build status](#build-status)).
 
-The 2.0 additions are not Fabric-only: all eight new client-to-server packets are dispatched on
+Nova Display is not Fabric-only: all eight of its new client-to-server packets are dispatched on
 each of the four client/server combinations below, through the same permission checks.
 
 | | |
@@ -40,19 +40,22 @@ the list is still selectable and still carries its version guards, but 26.3 is t
 are tuned for.
 
 For setup, everyday use and server administration, see the
-**[wiki](https://github.com/ArtelTroyard/dreamdisplays-2.0/wiki)**.
+**[wiki](https://github.com/ArtelTroyard/nova-display/wiki)**.
 
 ## Attribution & ownership
 
-**Dream Displays** — the mod itself, its concept, its base architecture, its branding, and its
-community — was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**.
+**Dream Displays** — the original mod, its concept, its base architecture, its original branding,
+and its community — was created by **[arnodoelinger](https://github.com/arnodoelinger/dreamdisplays)**.
 Original in-game renders/screenshots, where any remain in this repo, are credited to
 **@WHYSUMI**.
 
-This repository, **[ArtelTroyard/dreamdisplays-2.0](https://github.com/ArtelTroyard/dreamdisplays-2.0)**,
-is a **fork**. Only the **2.0 code rework** found here — the new features, UI, and commands
-described below — is the work of **ArtelTroyard**. Everything else belongs to arnodoelinger and
-the original Dream Displays project and contributors.
+This repository, **[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display)**,
+is a **fork**, released as **Nova Display** (first published as "Dream Displays 2.0"). Only the **rework** found here — the new features, UI, and commands
+described below — and the Nova Display name, logo and red theme are the work of **ArtelTroyard**.
+Everything else belongs to arnodoelinger and the original Dream Displays project and contributors.
+
+Internally the mod still uses the `dreamdisplays` id — permission nodes, data and config folders,
+network channels — so worlds and servers that ran Dream Displays keep working when they switch.
 
 The original creator's own links, for the original mod (**please do not report bugs from this
 fork in any of these — they belong to the original project, not this rework**):
@@ -62,10 +65,10 @@ fork in any of these — they belong to the original project, not this rework**)
 - CurseForge: https://www.curseforge.com/minecraft/mc-mods/dreamdisplays
 - Ko-fi: https://ko-fi.com/arnodoelinger
 
-If you hit a problem with this 2.0 fork specifically, please open an issue on
-[ArtelTroyard/dreamdisplays-2.0](https://github.com/ArtelTroyard/dreamdisplays-2.0/issues) instead.
+If you hit a problem with Nova Display specifically, please open an issue on
+[ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display/issues) instead.
 
-## What Dream Displays does
+## What Nova Display does
 
 Place a display block, point it at a wall or in the air, and stream a video onto it for everyone
 nearby to watch together — with selectable playback quality (auto, or a fixed resolution) and,
@@ -84,11 +87,11 @@ for YouTube, a chosen audio language track.
 (Verified against `MediaPlatform.kt` and `CustomMediaUrls.kt` — this part is unchanged from the
 original mod, not something this fork added.)
 
-## What's new in 2.0
+## What's new in Nova Display
 
 At a glance, against the original mod:
 
-| Area | Original Dream Displays | This 2.0 rework |
+| Area | Original Dream Displays | Nova Display |
 |---|---|---|
 | Settings menu | Quality, brightness, 3D audio, playback mode, access | Adds Loop, Powered and Audio range rows, plus a live search box that filters the rows as you type |
 | Playback | One video at a time, set-and-replace | Per-display video queue: a "+" on any search result queues it, or use `/display queue` |
@@ -106,7 +109,7 @@ The per-display settings panel gains three rows — **Loop**, **Powered** and **
 the original Quality, Brightness, 3D audio, Playback mode and Access rows, plus a **search box** that
 filters the rows as you type. Every row has a hover tooltip explaining it.
 
-<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/settings.png" width="420" alt="The 2.0 settings panel"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/settings.png" width="420" alt="The Nova Display settings panel"></div>
 
 <!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
 exists, matching the original README's style. -->
@@ -143,7 +146,7 @@ playback mode, Sync Group link status, and URL — with per-row controls to powe
 loop, or delete any display remotely, plus a mass enable/disable-all action, all without needing to
 stand next to the display.
 
-<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760" alt="The 2.0 Admin screen"></div>
+<div align="center"><img src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin.png" width="760" alt="The Nova Display Admin screen"></div>
 
 <!-- Composed from the mod's own UI sprites and labels; swap in a real in-game screenshot when one
 exists, matching the original README's style. -->
@@ -224,17 +227,17 @@ What has been checked, by this repo's own GitHub Actions workflows:
 | NeoForge 26.3 dedicated server boots to `Done`, no mixin or startup errors | Pass |
 | Paper plugin loads and enables on Paper 26.3 and on Folia 26.3, no errors | Pass |
 | `/display` command tree registered on all four | Pass |
-| Upgrade: a world with a display saved by the original mod (1.10.12) boots on 2.0 and keeps it | Pass |
+| Upgrade: a world with a display saved by the original mod (1.10.12) boots on Nova Display and keeps it | Pass |
 | Unit tests and protocol-schema check | Pass |
-| A real Fabric 26.3 client starts with the mod; Dream Displays initialises (native decoder, FFmpeg) | Pass |
+| A real Fabric 26.3 client starts with the mod; Nova Display initialises (native decoder, FFmpeg) | Pass |
 | Playing on a real client: the display menu, the Admin screen, video playback | **Not yet tested** |
 
 A server boot never loads client code, so the last row is the one still open. Before relying on it,
-join with the 2.0 client and open a display's menu and the `/display admin` screen.
+join with the Nova Display client and open a display's menu and the `/display admin` screen.
 
 ### Notes for the 26.3 default
 
-The 2.0 code touches none of the APIs that moved at 26.2 or 26.3, because the new UI draws through
+The Nova Display code touches none of the APIs that moved at 26.2 or 26.3, because the new UI draws through
 the existing `compat/` layer rather than Blaze3D or renderpearl directly. Two build-configuration
 items are worth knowing about:
 

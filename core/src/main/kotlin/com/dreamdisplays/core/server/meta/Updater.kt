@@ -62,7 +62,7 @@ object Updater {
             DreamHttpClient.RequestOptions(
                 headers = DreamHttpClient.headersOf(
                     "Accept" to "application/vnd.github.v3+json",
-                    "User-Agent" to "DreamDisplays-Updater",
+                    "User-Agent" to "NovaDisplay-Updater",
                 ),
                 connectTimeoutMs = 10_000,
                 readTimeoutMs = 10_000,

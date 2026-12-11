@@ -32,7 +32,7 @@ object LegacyServers {
     fun onServerDetected() {
         if (ProtocolRouter.v2Negotiated || outdatedServerReported) return
         outdatedServerReported = true
-        logger.warn("Server runs a Dream Displays version that only supports protocol v1; displays are disabled.")
+        logger.warn("Server runs a Nova Display version that only supports protocol v1; displays are disabled.")
         val mc = Minecraft.getInstance()
         mc.execute {
             val message = ClientMessage.MESSAGE_OUTDATED_SERVER.component()

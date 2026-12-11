@@ -93,7 +93,7 @@ jobs:
         run: |
           TAG="v${{ needs.build.outputs.version }}"
           gh release delete "$TAG" --repo "${{ github.repository }}" --yes 2>/dev/null || true
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "${{ needs.build.outputs.pretty_version }}" --prerelease --notes "" build/libs/dreamdisplays-*.jar
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "${{ needs.build.outputs.pretty_version }}" --prerelease --notes "" build/libs/novadisplay-*.jar
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -101,8 +101,8 @@ jobs:
         if: needs.build.outputs.is_preview == 'true'
         run: |
           TAG="v${{ needs.build.outputs.version }}"
-          gh release create "$TAG" --repo "${{ github.repository }}" --title "${{ needs.build.outputs.pretty_version }}" --prerelease --notes-file changelog.md build/libs/dreamdisplays-*.jar \
-          || gh release upload "$TAG" build/libs/dreamdisplays-*.jar --repo "${{ github.repository }}" --clobber
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "${{ needs.build.outputs.pretty_version }}" --prerelease --notes-file changelog.md build/libs/novadisplay-*.jar \
+          || gh release upload "$TAG" build/libs/novadisplay-*.jar --repo "${{ github.repository }}" --clobber
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -210,7 +210,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — BungeeCord'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-bungeecord-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-bungeecord-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -227,7 +227,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Velocity'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-velocity-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-velocity-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -244,7 +244,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Paper ${{ steps.versions.outputs.paper_label }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-paper-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-paper-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -275,7 +275,7 @@ jobs:
           github-tag: v${{ needs.build.outputs.version }}
           github-generate-changelog: false
           github-draft: false
-          files: build/libs/dreamdisplays-*.jar
+          files: build/libs/novadisplay-*.jar
           changelog-file: changelog.md
 
   prepare-loader-matrix:
@@ -416,7 +416,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Fabric ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-fabric-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-fabric-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -438,7 +438,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Fabric ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-fabric-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-fabric-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -459,7 +459,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — NeoForge ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-neoforge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-neoforge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -477,7 +477,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — NeoForge ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-neoforge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-neoforge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -494,7 +494,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Forge ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-forge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-forge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           modrinth-id: dreamdisplays
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -512,7 +512,7 @@ jobs:
           name: 'Dream Displays ${{ needs.build.outputs.pretty_version }} — Forge ${{ matrix.task.mc }}'
           version: ${{ needs.build.outputs.version }}
           version-type: ${{ needs.build.outputs.is_preview == 'true' && 'alpha' || 'release' }}
-          files: build/libs/dreamdisplays-forge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
+          files: build/libs/novadisplay-forge-${{ matrix.task.mc }}-${{ needs.build.outputs.version }}.jar
           changelog-file: changelog.md
           curseforge-id: ${{ secrets.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}

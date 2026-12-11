@@ -51,7 +51,7 @@ object VanillaReloadCommand {
                 player?.let {
                     ServerMessage.CONFIG_RELOADED.sendTo(it)
                     ServerMessage.CONFIG_RELOAD_SUMMARY.sendTo(it)
-                } ?: ctx.source.sendSystemMessage(literalText("Dream Displays config reloaded."))
+                } ?: ctx.source.sendSystemMessage(literalText("Nova Display config reloaded."))
             },
             onFailure = { e ->
                 player?.let {

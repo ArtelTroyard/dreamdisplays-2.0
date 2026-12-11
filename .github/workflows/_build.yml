@@ -724,7 +724,7 @@ jobs:
               if key in props
           ]
           for loader in loaders:
-              jar = Path(f"build/libs/dreamdisplays-{loader}-{mc}-{version}.jar")
+              jar = Path(f"build/libs/novadisplay-{loader}-{mc}-{version}.jar")
               if not jar.is_file():
                   raise SystemExit(f"Missing jar: {jar}")
 
@@ -754,7 +754,7 @@ jobs:
       - name: Collect artifacts
         run: |
           mkdir -p artifacts
-          cp build/libs/dreamdisplays-*.jar artifacts/
+          cp build/libs/novadisplay-*.jar artifacts/
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7.0.1

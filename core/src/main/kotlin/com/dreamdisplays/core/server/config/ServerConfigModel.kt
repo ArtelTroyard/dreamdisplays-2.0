@@ -93,7 +93,7 @@ data class SettingsSection(
      */
     data class UpdatesConfig(
         val enabled: Boolean = true,
-        val repo_name: String = "dreamdisplays-2.0",
+        val repo_name: String = "nova-display",
         val repo_owner: String = "ArtelTroyard",
     )
 
@@ -370,7 +370,7 @@ fun parseServerConfig(t: TomlTable?): ParsedServerConfig = ParsedServerConfig(
         ),
         updates = SettingsSection.UpdatesConfig(
             enabled = t?.getBoolean("updates.enabled") ?: true,
-            repo_name = t?.getString("updates.repo_name") ?: "dreamdisplays-2.0",
+            repo_name = t?.getString("updates.repo_name") ?: "nova-display",
             repo_owner = t?.getString("updates.repo_owner") ?: "ArtelTroyard"
         ),
         display = SettingsSection.DisplayConfig(

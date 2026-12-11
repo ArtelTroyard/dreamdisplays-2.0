@@ -7,6 +7,6 @@ data class WindowConfig(
     val backend: WindowBackend,
     val initialWidth: Int = 640,
     val initialHeight: Int = 360,
-    val title: String = "DreamDisplays",
+    val title: String = "Nova Display",
     val resizable: Boolean = true,
 )

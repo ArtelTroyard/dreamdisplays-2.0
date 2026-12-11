@@ -286,7 +286,7 @@ tasks.processResources {
     // version's own pack metadata will tell you.
     val resourcePackFormat = scVersions.getOrNull("resource.pack.format") ?: run {
         logger.warn(
-            "Dream Displays: no resource.pack.format declared for Minecraft {} -- falling back to {}. " +
+            "Nova Display: no resource.pack.format declared for Minecraft {} -- falling back to {}. " +
                 "This value is probably wrong for this version; add the real one to versions.json.",
             scVersion("minecraft.version"),
             FALLBACK_RESOURCE_PACK_FORMAT,
@@ -328,7 +328,7 @@ val trimmedSqliteJdbc = tasks.register<Zip>("trimmedSqliteJdbc") {
 
 tasks.shadowJar {
     configurations = listOf(project.configurations.getByName("shadow"))
-    archiveBaseName.set("dreamdisplays-forge")
+    archiveBaseName.set("novadisplay-forge")
     archiveClassifier.set("dev-shadow")
     destinationDirectory.set(layout.buildDirectory.dir("devlibs"))
     includeDreamDisplaysSharedContents()
@@ -343,7 +343,7 @@ tasks.shadowJar {
 }
 
 val reobfShadowJar = obfuscation.reobfuscate(tasks.shadowJar, sourceSets.main.get()) {
-    archiveBaseName.set("dreamdisplays-forge")
+    archiveBaseName.set("novadisplay-forge")
     archiveClassifier.set("")
     destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))
 }

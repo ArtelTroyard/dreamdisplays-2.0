@@ -70,7 +70,7 @@ tasks.withType<ProcessResources>().configureEach {
                 buildString {
                     appendLine("Native bundle is incomplete.")
                     if (missingNativeLibraries.isNotEmpty()) {
-                        appendLine("Missing required Dream Displays libraries:")
+                        appendLine("Missing required Nova Display libraries:")
                         missingNativeLibraries.forEach { appendLine(" - ${it.relativeTo(rootProjectDir)}") }
                     }
                     if (missingLicenseFiles.isNotEmpty()) {

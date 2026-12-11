@@ -41,14 +41,14 @@ class PaperServer : JavaPlugin() {
         Companion.config = Config(this)
         //? if >=1.20.5 {
         lifecycleManager.registerEventHandler(LifecycleEvents.COMMANDS) { event ->
-            event.registrar().register(CommandRegistrar.buildDisplayCommand(), "Main Dream Displays command")
+            event.registrar().register(CommandRegistrar.buildDisplayCommand(), "Main Nova Display command")
         }
         //?}
     }
 
     override fun onEnable() {
         //? if <1.20.5 {
-        LegacyPaperCommands.register(this, CommandRegistrar.buildDisplayCommand(), "Main Dream Displays command")
+        LegacyPaperCommands.register(this, CommandRegistrar.buildDisplayCommand(), "Main Nova Display command")
         //?}
         doEnable()
     }

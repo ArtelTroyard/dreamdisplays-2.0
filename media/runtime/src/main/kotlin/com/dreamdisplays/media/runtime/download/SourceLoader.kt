@@ -22,7 +22,7 @@ import kotlin.io.path.outputStream
  */
 object SourceLoader {
     private val logger = LoggerFactory.getLogger(javaClass)
-    private const val USER_AGENT = "DreamDisplays-bootstrap"
+    private const val USER_AGENT = "NovaDisplay-bootstrap"
     private const val MIB = 1_048_576.0
 
     /**

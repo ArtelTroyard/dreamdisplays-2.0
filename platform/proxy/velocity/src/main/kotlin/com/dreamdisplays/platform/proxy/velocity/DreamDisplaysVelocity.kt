@@ -56,9 +56,9 @@ private const val PRUNE_INTERVAL_MS = 5L * 60L * 1000L
 @VelocityOnly
 @Plugin(
     id = "dreamdisplays-proxy",
-    name = "Dream Displays Proxy",
+    name = "Nova Display Proxy",
     version = PLUGIN_VERSION,
-    authors = ["DreamDisplays"],
+    authors = ["ArtelTroyard", "arnodoelinger"],
 )
 class DreamDisplaysVelocity @Inject constructor(
     private val proxyServer: ProxyServer,
@@ -72,7 +72,7 @@ class DreamDisplaysVelocity @Inject constructor(
         proxyServer.channelRegistrar.register(channel)
         refreshKnownServers()
         logger.info(
-            "Dream Displays proxy bridge ready on Velocity — {} backend(s) configured: {}.",
+            "Nova Display proxy bridge ready on Velocity — {} backend(s) configured: {}.",
             proxyServer.allServers.size,
             NetworkBackendRegistry.allServerNames().sorted(),
         )
@@ -104,7 +104,7 @@ class DreamDisplaysVelocity @Inject constructor(
                 refreshKnownServers()
                 NetworkBackendRegistry.recordHello(serverName, packet, System.currentTimeMillis())
                 logger.info(
-                    "Backend '{}' announced itself (Dream Displays {}, MC {}, {}).",
+                    "Backend '{}' announced itself (Nova Display {}, MC {}, {}).",
                     serverName, packet.pluginVersion, packet.mcVersion, packet.platform,
                 )
                 val welcome = ProxyWelcome(

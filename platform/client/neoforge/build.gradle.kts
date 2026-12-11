@@ -271,7 +271,7 @@ val trimmedSqliteJdbc = tasks.register<Zip>("trimmedSqliteJdbc") {
 
 tasks.shadowJar {
     configurations = listOf(project.configurations.getByName("shadow"))
-    archiveBaseName.set("dreamdisplays-neoforge")
+    archiveBaseName.set("novadisplay-neoforge")
     archiveVersion.set("$activeStonecutterVersion-${rootProject.version}")
     includeDreamDisplaysSharedContents()
     relocateDreamDisplaysSharedPackages()

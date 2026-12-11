@@ -2,4 +2,4 @@ name: DreamDisplaysProxy
 main: com.dreamdisplays.platform.proxy.bungeecord.DreamDisplaysBungeecord
 version: ${version}
 author: arnodoelinger
-description: Network coordinator for Dream Displays.
+description: Network coordinator for Nova Display.

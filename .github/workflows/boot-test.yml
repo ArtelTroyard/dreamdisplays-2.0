@@ -73,9 +73,9 @@ jobs:
             curl -fsSL -o server/mods/fabric-api.jar "$url"
           fi
 
-          ours=$(ls jars/dreamdisplays-fabric-$MC-*.jar | head -n1)
+          ours=$(ls jars/novadisplay-fabric-$MC-*.jar | head -n1)
           test -f "$ours"
-          cp "$ours" ./dreamdisplays-2.0.jar
+          cp "$ours" ./novadisplay.jar
 
           # The original mod, for the upgrade check. Optional: skipped if there is no build for $MC.
           orig_url=$(curl -fsSL "https://api.modrinth.com/v2/project/dreamdisplays/version?loaders=%5B%22fabric%22%5D&game_versions=%5B%22$MC%22%5D" \
@@ -105,14 +105,14 @@ jobs:
           python3 .github/boot-test/db.py plant server
           rm server/mods/dreamdisplays-original.jar
 
-      - name: Boot Dream Displays 2.0
+      - name: Boot Nova Display
         env:
           CONSOLE_CMDS: |
             display help
             display list
             display stats
         run: |
-          cp dreamdisplays-2.0.jar server/mods/
+          cp novadisplay.jar server/mods/
           .github/boot-test/boot.sh fabric java -Xmx3G -jar fabric-server.jar nogui
 
       - name: Check the upgraded database
@@ -164,12 +164,12 @@ jobs:
           mkdir -p server/mods
           curl -fsSL -o installer.jar "https://maven.neoforged.net/releases/net/neoforged/neoforge/$nf/neoforge-$nf-installer.jar"
           (cd server && java -jar ../installer.jar --installServer)
-          cp $(ls jars/dreamdisplays-neoforge-$MC-*.jar | head -n1) server/mods/
+          cp $(ls jars/novadisplay-neoforge-$MC-*.jar | head -n1) server/mods/
           echo "eula=true" > server/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
           ls server
 
-      - name: Boot Dream Displays 2.0
+      - name: Boot Nova Display
         env:
           CONSOLE_CMDS: |
             display help
@@ -226,12 +226,12 @@ jobs:
           echo "SERVER_VERSION=$version" >> "$GITHUB_ENV"
           mkdir -p server/plugins
           curl -fsSL -o server/server.jar "$url"
-          cp jars/dreamdisplays-paper-*.jar server/plugins/
+          cp jars/novadisplay-paper-*.jar server/plugins/
           ls server/plugins
           echo "eula=true" > server/eula.txt
           printf 'online-mode=false\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > server/server.properties
 
-      - name: Boot Dream Displays 2.0
+      - name: Boot Nova Display
         env:
           CONSOLE_CMDS: |
             display help

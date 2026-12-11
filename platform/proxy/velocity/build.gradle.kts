@@ -77,7 +77,7 @@ tasks.jar {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("dreamdisplays-velocity")
+    archiveBaseName.set("novadisplay-velocity")
     val prefix = "com.dreamdisplays.libs"
     listOf(
         "kotlin",

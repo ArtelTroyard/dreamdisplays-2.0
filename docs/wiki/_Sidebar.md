@@ -1,4 +1,4 @@
-**Dream Displays 2.0**
+**Nova Display**
 
 - [[Home]]
 - [[Installation]]
@@ -8,6 +8,6 @@
 - [[Troubleshooting]]
 - [[Credits]]
 
-[Releases](https://github.com/ArtelTroyard/dreamdisplays-2.0/releases) ·
-[Issues](https://github.com/ArtelTroyard/dreamdisplays-2.0/issues) ·
+[Releases](https://github.com/ArtelTroyard/nova-display/releases) ·
+[Issues](https://github.com/ArtelTroyard/nova-display/issues) ·
 [Original 1.x wiki](https://github.com/arnodoelinger/dreamdisplays/wiki)

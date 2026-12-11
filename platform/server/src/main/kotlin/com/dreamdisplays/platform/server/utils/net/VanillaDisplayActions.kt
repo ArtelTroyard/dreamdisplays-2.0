@@ -59,7 +59,7 @@ object VanillaDisplayActions {
      */
     fun notifyOutdatedClient(player: ServerPlayer) {
         if (!outdatedNoticeThrottle.tryAcquire(player.uuid, 60_000L)) return
-        logger.info("${player.name.string} joined with an outdated Dream Displays (protocol v1); asked to update.")
+        logger.info("${player.name.string} joined with an outdated Nova Display (protocol v1); asked to update.")
         ServerMessage.OUTDATED_CLIENT.sendTo(player)
     }
 

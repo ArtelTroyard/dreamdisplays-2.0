@@ -32,7 +32,7 @@ class ModTitleLabel {
      */
     fun draw(g: GuiGraphicsCompat, x: Int, y: Int) {
         val font = Minecraft.getInstance().font
-        val name = literalText("Dream Displays")
+        val name = literalText("Nova Display")
         val ver = literalText(" ${GeneralUtil.getPrettyModVersion()}")
             .withStyle(Style.EMPTY.withColor(UiTheme.ACCENT_VERSION))
         val label = name.copy().append(ver)
@@ -69,6 +69,6 @@ class ModTitleLabel {
     }
 
     companion object {
-        private const val MODRINTH_URL = "https://github.com/ArtelTroyard/dreamdisplays-2.0/releases"
+        private const val MODRINTH_URL = "https://github.com/ArtelTroyard/nova-display/releases"
     }
 }

@@ -1,7 +1,46 @@
-# 2.0.0 Release (ArtelTroyard fork)
+# Nova Display 1.0.0
+
+> **Nova Display** is the new name of the "Dream Displays 2.0" rework by
+> [ArtelTroyard](https://github.com/ArtelTroyard/nova-display). It continues
+> [Dream Displays](https://github.com/arnodoelinger/dreamdisplays) by arnodoelinger, whose credits
+> and LGPL-3.0 license carry over unchanged. Everything below the next entry is the original
+> project's history.
+
+## Highlights
+
+- New name and logo: **Nova Display**
+- The in-game UI is now Nova red (#510000): panels, frames, scrollbars and highlights
+- Everything from Dream Displays 2.0 carries over unchanged: the Admin screen, Sync Groups, the
+  video queue, Loop / Powered / Audio range, the Server Staff access level
+- Drop-in replacement: worlds, configs, permission nodes and servers that ran Dream Displays or
+  Dream Displays 2.0 keep working (the internal `dreamdisplays` id is unchanged)
+- Version numbering restarts at 1.0.0
+
+## Client
+
+### Improvements
+
+- Every place the mod names itself (menus, window titles, chat messages, mod lists) now says
+  Nova Display
+- Panels, frames, scrollbars, cards and accents use the Nova red palette
+- The update arrow and download links point at the Nova Display repository
+
+### Fixes
+
+- Intel Macs no longer get the native video decoder in new builds (Homebrew dropped support for
+  that platform); video still plays through the bundled FFmpeg player
+
+## Server
+
+### Improvements
+
+- Chat messages use an "N |" prefix and say Nova Display
+- The update checker and "download the mod" links point at the Nova Display repository
+
+# Dream Displays 2.0.0 (ArtelTroyard fork, now Nova Display)
 
 > This entry, and only this entry, covers the **2.0 rework** done in this fork —
-> [ArtelTroyard/dreamdisplays-2.0](https://github.com/ArtelTroyard/dreamdisplays-2.0). Everything
+> [ArtelTroyard/nova-display](https://github.com/ArtelTroyard/nova-display). Everything
 > below it is the original **Dream Displays** project by
 > [arnodoelinger](https://github.com/arnodoelinger/dreamdisplays), unmodified by this fork. See the
 > README's [Attribution & ownership](README.md#attribution--ownership) section.

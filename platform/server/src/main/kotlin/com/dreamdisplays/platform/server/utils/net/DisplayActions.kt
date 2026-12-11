@@ -506,7 +506,7 @@ object DisplayActions {
      */
     fun notifyOutdatedClient(player: Player) {
         if (!outdatedNoticeThrottle.tryAcquire(player.uniqueId, 60_000L)) return
-        logger.info("${player.name} joined with an outdated Dream Displays (protocol v1); asked to update.")
+        logger.info("${player.name} joined with an outdated Nova Display (protocol v1); asked to update.")
         ServerMessage.OUTDATED_CLIENT.sendTo(player)
     }
 
@@ -515,7 +515,7 @@ object DisplayActions {
      * update checks.
      */
     fun recordVersionAndCheckUpdates(player: Player, versionString: String) {
-        logger.info("${player.name} joined with Dream Displays ${versionString.sanitizedForLog()}.")
+        logger.info("${player.name} joined with Nova Display ${versionString.sanitizedForLog()}.")
         val version = VersionUtil.parseOrNull(versionString)
         PlayerManager.setVersion(player, version)
 

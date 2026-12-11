@@ -54,7 +54,7 @@ class DreamDisplaysBungeecord : Plugin(), Listener {
         proxy.pluginManager.registerListener(this, this)
         refreshKnownServers()
         logger.info(
-            "Dream Displays proxy bridge ready on BungeeCord — " +
+            "Nova Display proxy bridge ready on BungeeCord — " +
                     "${proxy.servers.size} backend(s) configured: ${NetworkBackendRegistry.allServerNames().sorted()}"
         )
         proxy.scheduler.schedule(
@@ -86,7 +86,7 @@ class DreamDisplaysBungeecord : Plugin(), Listener {
                 refreshKnownServers()
                 NetworkBackendRegistry.recordHello(serverName, packet, System.currentTimeMillis())
                 logger.info(
-                    "Backend '$serverName' announced itself (Dream Displays ${packet.pluginVersion}, " +
+                    "Backend '$serverName' announced itself (Nova Display ${packet.pluginVersion}, " +
                             "MC ${packet.mcVersion}, ${packet.platform})"
                 )
                 val welcome = ProxyWelcome(

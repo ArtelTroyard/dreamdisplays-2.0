@@ -59,7 +59,7 @@ jobs:
           SDL_VIDEODRIVER: x11
         run: |
           set -o pipefail
-          jar=$(ls "$PWD"/jars/dreamdisplays-fabric-26.3-*.jar | head -n1)
+          jar=$(ls "$PWD"/jars/novadisplay-fabric-26.3-*.jar | head -n1)
           echo "Testing $jar"
           chmod +x ./gradlew
           # Watchdog: if the client has made no progress after 8 minutes, print every thread of the

@@ -3,16 +3,16 @@
 ## Which file do I need?
 
 Every release has one jar per loader and Minecraft version, named
-`dreamdisplays-<loader>-<minecraft>-<version>.jar`. Download them from the
-[Releases page](https://github.com/ArtelTroyard/dreamdisplays-2.0/releases).
+`novadisplay-<loader>-<minecraft>-<version>.jar`. Download them from the
+[Releases page](https://github.com/ArtelTroyard/nova-display/releases).
 
 | You run | Use |
 |---|---|
-| A Fabric client or server | `dreamdisplays-fabric-<mc>-<version>.jar`, plus [Fabric API](https://modrinth.com/mod/fabric-api) |
-| A NeoForge client or server | `dreamdisplays-neoforge-<mc>-<version>.jar` |
-| A Forge client or server (1.18.2–1.20.1) | `dreamdisplays-forge-<mc>-<version>.jar` |
-| A Paper or Folia server | `dreamdisplays-paper-<version>.jar` (players still need the mod on their client) |
-| A Velocity / BungeeCord proxy | `dreamdisplays-velocity-…` / `dreamdisplays-bungeecord-…` (optional, for network-wide broadcasts) |
+| A Fabric client or server | `novadisplay-fabric-<mc>-<version>.jar`, plus [Fabric API](https://modrinth.com/mod/fabric-api) |
+| A NeoForge client or server | `novadisplay-neoforge-<mc>-<version>.jar` |
+| A Forge client or server (1.18.2–1.20.1) | `novadisplay-forge-<mc>-<version>.jar` |
+| A Paper or Folia server | `novadisplay-paper-<version>.jar` (players still need the mod on their client) |
+| A Velocity / BungeeCord proxy | `novadisplay-velocity-…` / `novadisplay-bungeecord-…` (optional, for network-wide broadcasts) |
 
 Supported Minecraft versions: **1.18.2, 1.19.4, 1.20.1, 1.21.1, 1.21.11, 26.1.2, 26.2, 26.3, 26.4**.
 
@@ -29,14 +29,14 @@ Java: **17** up to 1.20.1, **21** for 1.21.x, **25** for 26.x.
 
 ## Upgrading from 1.x
 
-2.0 reads the original mod's data, and adds its new settings with safe defaults. A server boot test
+Nova Display reads the original mod's data, and adds its new settings with safe defaults. A server boot test
 upgrades a world with displays saved by 1.10.12 and checks they survive.
 
 1. **Back up** the display database: `world/dreamdisplays/dreamdisplays.db` on Fabric / NeoForge /
    Forge, or the `plugins/DreamDisplays/` folder on Paper.
-2. Replace the 1.x jar with the 2.0 jar on the server **and** on every client.
+2. Replace the Dream Displays jar with the Nova Display jar on the server **and** on every client.
 3. Start the server. Existing displays keep their videos; **Loop** and **Powered** come through
    switched **on**, matching 1.x, where every display looped.
 
 The config file (`config/dreamdisplays/config.toml`, or `plugins/DreamDisplays/config.toml` on
-Paper) needs no changes. The 2.0-only settings are listed in [[Server Admins]].
+Paper) needs no changes. The settings Nova Display adds are listed in [[Server Admins]].

@@ -4,7 +4,7 @@
 
 `/display admin` opens a list of **every display on the server**, wherever you are standing.
 
-<img alt="The 2.0 Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/admin.png" width="760">
+<img alt="The Nova Display Admin screen (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/admin.png" width="760">
 
 Each row shows the owner, world and coordinates, playback mode, whether it is in a Sync Group, and
 its link. Per row you can switch **power** and **loop**, or **delete** the display. **Enable all** /
@@ -19,7 +19,7 @@ re-checks that permission on every action, so a modified client can't get around
 
 ## Access levels and staff
 
-"Staff" in Dream Displays means anyone with `dreamdisplays.delete.others`. Staff can always
+"Staff" in Nova Display means anyone with `dreamdisplays.delete.others`. Staff can always
 manage any display, and they alone can set or clear the **Server Staff** access level, which locks
 the display's own owner out. That makes it useful for event screens, RP props or a display that
 needs moderating while its owner is offline.
@@ -29,7 +29,7 @@ needs moderating while its owner is offline.
 The config lives at `config/dreamdisplays/config.toml` (Fabric / NeoForge / Forge) or
 `plugins/DreamDisplays/config.toml` (Paper / Folia). Run `/display reload` after editing it.
 
-Settings added in 2.0 are **not** in the generated file yet. Add them under `[display]` to change
+Settings Nova Display adds are **not** in the generated file yet. Add them under `[display]` to change
 them:
 
 ```toml
@@ -47,7 +47,7 @@ describes those sections.
 
 ## Paper and Folia
 
-The Paper plugin jar runs on both. 2.0 has been boot-tested on **Paper 26.3** and **Folia 26.3**:
+The Paper plugin jar runs on both. Nova Display has been boot-tested on **Paper 26.3** and **Folia 26.3**:
 the plugin loads, enables, answers `/display` and shuts down cleanly. Selection particles are not
 shown on Folia (a 1.x limitation).
 

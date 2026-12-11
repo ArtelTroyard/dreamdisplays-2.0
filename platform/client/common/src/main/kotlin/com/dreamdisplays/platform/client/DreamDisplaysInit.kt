@@ -52,7 +52,7 @@ object DreamDisplaysInit {
         }
         Packets.current.bind(dreamDisplaysMod)
 
-        logger.info("Starting Dream Displays...")
+        logger.info("Starting Nova Display...")
         systems.forEach(ClientLifecycle::install)
         ClientLifecycle.start()
     }

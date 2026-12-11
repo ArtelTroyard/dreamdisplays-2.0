@@ -3,8 +3,8 @@ version: '${version}'
 main: com.dreamdisplays.platform.server.PaperServer
 bootstrapper: com.dreamdisplays.platform.server.PaperBootstrap
 api-version: '${paperMinecraftApi}'
-description: 'Plugin for the Dream Displays 2.0 mod.'
-website: 'https://github.com/ArtelTroyard/dreamdisplays-2.0'
+description: 'Server plugin for the Nova Display mod (a continuation of Dream Displays).'
+website: 'https://github.com/ArtelTroyard/nova-display'
 authors:
   - arnodoelinger
   - INotSleep

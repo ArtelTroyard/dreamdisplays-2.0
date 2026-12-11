@@ -4,7 +4,7 @@ name: Package
 # earlier draft of the same tag), with SHA-256 checksums and the changelog entry as the notes. Nothing is published
 # until someone opens the draft and presses "Publish release".
 #
-#   gh workflow run package.yml -f ci_run_id=<id> -f tag=2.0.0
+#   gh workflow run package.yml -f ci_run_id=<id> -f tag=1.0.0
 #
 # The tag deliberately has no leading "v": release.yml (inherited from the
 # original project) fires on v* tags and publishes to the original project's
@@ -17,7 +17,7 @@ on:
         required: true
       tag:
         description: Release tag (no leading v)
-        default: "2.0.0"
+        default: "1.0.0"
 
 permissions:
   contents: write
@@ -51,10 +51,10 @@ jobs:
           cat SHA256SUMS.txt
           cd ..
           {
-            echo "Dream Displays 2.0 is a rework of [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)"
-            echo "by ArtelTroyard. Please report bugs in this build [on this fork](https://github.com/ArtelTroyard/dreamdisplays-2.0/issues),"
+            echo "Nova Display by ArtelTroyard continues [arnodoelinger's Dream Displays](https://github.com/arnodoelinger/dreamdisplays)"
+            echo "(it was first released as Dream Displays 2.0). Please report bugs [here](https://github.com/ArtelTroyard/nova-display/issues),"
             echo "not on the original project. What has and hasn't been tested is listed in the README's"
-            echo "[Build status](https://github.com/ArtelTroyard/dreamdisplays-2.0#build-status) section."
+            echo "[Build status](https://github.com/ArtelTroyard/nova-display#build-status) section."
             echo
             # The newest changelog entry, from its heading up to the next one, minus the attribution
             # blockquote at its top (the paragraph above says the same thing for release readers).
@@ -65,7 +65,7 @@ jobs:
             echo
             echo "---"
             echo "Built by CI run ${{ inputs.ci_run_id }}. Pick the jar for your loader and Minecraft version:"
-            echo '`dreamdisplays-<loader>-<minecraft>-<version>.jar`. Paper/Folia servers use the paper jar;'
+            echo '`novadisplay-<loader>-<minecraft>-<version>.jar`. Paper/Folia servers use the paper jar;'
             echo "Velocity / BungeeCord proxies use the proxy jars. Checksums are in SHA256SUMS.txt."
           } >> notes.md
           head -n 20 notes.md
@@ -90,6 +90,6 @@ jobs:
           done <<< "$existing"
           gh release create "$TAG" jars/*.jar jars/SHA256SUMS.txt \
             --draft --target "${{ github.sha }}" \
-            --title "Dream Displays $TAG" \
+            --title "Nova Display $TAG" \
             --notes-file notes.md
           gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name == \"$TAG\") | .html_url, (.assets[].name)"

@@ -1,9 +1,9 @@
 {
   "id": "dreamdisplays-proxy",
-  "name": "Dream Displays Proxy",
+  "name": "Nova Display Proxy",
   "version": "${version}",
-  "description": "Network coordinator for Dream Displays.",
-  "url": "https://github.com/ArtelTroyard/dreamdisplays-2.0",
+  "description": "Network coordinator for Nova Display.",
+  "url": "https://github.com/ArtelTroyard/nova-display",
   "authors": [
     "arnodoelinger",
     "ArtelTroyard"

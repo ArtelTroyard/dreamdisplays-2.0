@@ -33,7 +33,7 @@ class HelpCommand : SubCommand {
 
         MessageUtil.sendColoredMessage(
             sender,
-            $$"&7D |&f $${PaperServer.config.getMessageForPlayer(player, "displayHelpHeader")}"
+            $$"&7N |&f $${PaperServer.config.getMessageForPlayer(player, "displayHelpHeader")}"
         )
 
         fun line(key: String) {
@@ -88,7 +88,7 @@ object VanillaHelpCommand {
 
         val header = config.getMessageForPlayer(player, "displayHelpHeader")
         MessageUtil.sendColoredMessage(player ?: run {
-            ctx.source.sendSystemMessage(literalText("D | Help"))
+            ctx.source.sendSystemMessage(literalText("N | Help"))
             return
         }, header)
 

@@ -15,7 +15,7 @@ Server admins can change the block and the tool, so yours may differ. Sizes run 
 Sneak + right-click a display. The menu has three parts: the **video preview** (play / pause,
 seek bar, volume, popout), the **settings panel**, and the **search / suggestions** panel.
 
-<img alt="The 2.0 settings panel (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/dreamdisplays-2.0/main/docs/wiki/images/settings.png" width="430">
+<img alt="The Nova Display settings panel (composed from the mod's UI sprites)" src="https://raw.githubusercontent.com/ArtelTroyard/nova-display/main/docs/wiki/images/settings.png" width="430">
 
 | Setting | What it does |
 |---|---|

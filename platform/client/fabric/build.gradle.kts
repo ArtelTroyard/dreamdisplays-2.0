@@ -267,7 +267,7 @@ val trimmedSqliteJdbc = tasks.register<Zip>("trimmedSqliteJdbc") {
 
 tasks.shadowJar {
     configurations = listOf(project.configurations.getByName("shadow"))
-    archiveBaseName.set("dreamdisplays-fabric")
+    archiveBaseName.set("novadisplay-fabric")
     archiveVersion.set("$activeStonecutterVersion-${rootProject.version}")
     if (isLegacyObfuscated) {
         archiveClassifier.set("dev-shadow")
@@ -292,7 +292,7 @@ if (isLegacyObfuscated) {
         dependsOn(tasks.shadowJar)
         inputFile.set(tasks.shadowJar.flatMap { it.archiveFile })
         addNestedDependencies.set(false)
-        archiveBaseName.set("dreamdisplays-fabric")
+        archiveBaseName.set("novadisplay-fabric")
         archiveVersion.set("$activeStonecutterVersion-${rootProject.version}")
         archiveClassifier.set("")
         destinationDirectory.set(rootProject.layout.buildDirectory.dir("libs"))

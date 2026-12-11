@@ -43,7 +43,7 @@ tasks.jar {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("dreamdisplays-bungeecord")
+    archiveBaseName.set("novadisplay-bungeecord")
     val prefix = "com.dreamdisplays.libs"
     listOf(
         "kotlin",

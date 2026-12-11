@@ -286,7 +286,7 @@ tasks.jar {
 }
 
 tasks.shadowJar {
-    archiveBaseName.set("dreamdisplays-paper")
+    archiveBaseName.set("novadisplay-paper")
     archiveVersion.set(rootProject.version.toString())
     if (isStandalonePaper) {
         // Mojang-named and only an intermediate: its reobfuscated copy (reobfJar below) is what gets bundled
