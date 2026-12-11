@@ -1,3 +1,85 @@
+# 2.0.0 Release (ArtelTroyard fork)
+
+> This entry, and only this entry, covers the **2.0 rework** done in this fork —
+> [ArtelTroyard/dreamdisplays-2.0](https://github.com/ArtelTroyard/dreamdisplays-2.0). Everything
+> below it is the original **Dream Displays** project by
+> [arnodoelinger](https://github.com/arnodoelinger/dreamdisplays), unmodified by this fork. See the
+> README's [Attribution & ownership](README.md#attribution--ownership) section.
+
+## Highlights
+
+- Server-wide **Admin screen** (`/display admin`) to view, power, loop, or delete any display on
+  the server without standing at it, plus a mass enable/disable-all action
+- **Sync Groups**: link two physically adjacent displays so playback, seeking, video changes, and
+  the queue mirror across both
+- Redesigned settings menu: tabbed (Playback / Access & sync / Advanced), with a live search box
+  and hover tooltips on every row
+- Per-display **video queue** ("Up Next"), with a play-now-or-queue choice when setting a new video
+- **Loop toggle**, off by default, auto-locked off while a display is playing a live stream
+- **Powered switch** to turn a display on or off without losing its place in the video
+- Independent **per-display audio range**, no longer tied to render distance
+- New **Server Staff** access tier for moderation, deliberately excluding the display's own owner
+  once engaged
+- Default build now targets Minecraft **26.3** (Java 25); eight other versions remain selectable
+
+## Client
+
+### Features
+
+- Added a tabbed per-display settings menu (Playback / Access & sync / Advanced) with a live
+  search box and hover tooltips
+- Added an "Up Next" queue per display, with a play-now-or-queue choice when setting a new video
+- Added a loop toggle for each display, off by default for new displays and auto-locked off while
+  it is playing a live stream
+- Added a powered on/off switch that pauses a display without losing its place
+- Added an independent per-display audio range, decoupled from visual render distance
+- Added Sync Groups: link two adjacent displays so playback, seeking, video changes, and the queue
+  mirror across both, while each keeps its own audio range, loop state, and access rules
+- Added a server-wide Admin screen (`/display admin`) listing every display with per-row
+  power/loop/delete controls and a mass enable/disable action
+
+### Improvements
+
+- The settings search box no longer re-resolves and re-compares every row's label on every frame
+- The Admin screen no longer rebuilds and re-trims every row's text on every frame
+- Default Minecraft version moved to `26.3`, the version this fork is aimed at; Java 25 required
+  for that build
+
+## Server
+
+### Features
+
+- Added a **Server Staff** access tier that can moderate a display even when its owner is
+  unreachable or uncooperative
+- Added the Sync Group, queue, loop, power, and audio-range commands under `/display`, mirrored
+  across the Paper plugin and the mod's own Fabric/NeoForge/Forge server side
+- Added `/display admin`'s mass power toggle, saving all affected displays in a single batch
+  instead of one write per display
+
+### Improvements
+
+- Sync Group linking now counts linked **pairs** toward the link limit, instead of counting each
+  display in the pair separately
+- Audio range is now validated consistently in the settings menu, the `/display audiorange`
+  command, and on the server (8–128 blocks everywhere, instead of three different bounds)
+- `/display admin`'s display list is now capped, with a message when results are truncated,
+  instead of rendering an unbounded number of rows
+- Linking or unlinking two displays now explains why it failed (not adjacent, already linked, at
+  the Sync Group limit) instead of silently doing nothing
+- Pinned the build-time LWJGL version for Minecraft 26.3 and newer, working around a toolchain
+  incompatibility with the Architectury transformer
+- Resource pack format is now declared per Minecraft version instead of one fixed number shared by
+  every build target
+
+### Fixes
+
+- Fixed deleting one display of a Sync Group leaving the other one still pointing at a display
+  that no longer exists
+- Fixed a display's video queue occasionally being read and modified from two threads at the same
+  time
+- Fixed a corrupted stored link reference being able to crash a display on load instead of just
+  being ignored
+
 # 1.10.12 Release
 
 ## Highlights
