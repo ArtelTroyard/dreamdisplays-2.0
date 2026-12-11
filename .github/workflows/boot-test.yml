@@ -218,7 +218,17 @@ jobs:
               f.write("\n")
           PY
 
+      - name: Check the committed protocol schema
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :core:generateProto --no-daemon -q
+          if ! git diff --exit-code -- core/src/main/proto/; then
+            echo "::error::core/src/main/proto/dreamdisplays.proto is out of date; the diff above is the regenerated schema"
+            exit 1
+          fi
+
       - name: Run tests
+        if: success() || failure()
         run: |
           chmod +x ./gradlew
           # Every module with a src/test directory.
