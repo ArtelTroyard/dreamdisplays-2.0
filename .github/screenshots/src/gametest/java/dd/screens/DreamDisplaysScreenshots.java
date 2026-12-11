@@ -19,7 +19,8 @@ public class DreamDisplaysScreenshots implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
-            sp.getClientWorld().waitForChunksRender();
+            // Let the world finish loading (the chunk-render wait's accessor name varies by version).
+            context.waitTicks(100);
 
             sp.getServer().runCommand("op @a");
             sp.getServer().runCommand("gamemode creative @a");
