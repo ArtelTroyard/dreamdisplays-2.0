@@ -2,7 +2,7 @@
   <a href="https://github.com/ArtelTroyard/dreamdisplays-2.0"><img src="https://i.imgur.com/ThJxXlh.jpeg" height="600" alt="2.0 Fork Repository"></a>
 </div>
 <div align="center">
-  <img src="https://img.shields.io/badge/Minecraft-1.18.2+-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
+  <img src="https://img.shields.io/badge/Minecraft-1.18.2--26.4-6c5ce7?style=for-the-badge&logo=minecraft&logoColor=white" alt="Minecraft Version">
   <img src="https://img.shields.io/badge/Release-v2.0.0--rework-00b894?style=for-the-badge" alt="Work in progress">
   <img src="https://img.shields.io/badge/Mod%20Loader-Fabric%20%7C%20NeoForge%20%7C%20Forge%20%7C%20Paper%20%7C%20Folia-0984e3?style=for-the-badge" alt="Platforms">
 </div>
